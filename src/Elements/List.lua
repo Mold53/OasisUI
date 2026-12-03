@@ -7,11 +7,13 @@ local Tooltip = import("Components/Tooltip")
 -- rows with an optional picture, a title, a subtitle and a value on the right; a click selects a row, row buttons
 -- act on it. def: Title, Items = { { Id, Title, Subtitle, Image, Icon, Value } }, Height (fixed scroll height;
 -- default: grows up to MaxHeight, 240), Empty (text while there are no rows), Selected (an Id),
--- Actions = { { Icon, Tooltip, Callback(item), Active(item) -> bool (accent while true), Visible(item) -> bool } },
--- Callback(item) when a row is clicked. SetItems(items), Select(id, silent?), Refresh() repaints the row buttons
+-- Actions = { { Icon, Title, Tooltip, Callback(item), Active(item) -> bool (accent while true), Visible(item) -> bool } },
+-- Callback(item) when a row is clicked. Expand = true: a click opens the row (one at a time) and its actions show
+-- below it as labelled buttons (Title, else Tooltip); a second click closes it. SetItems(items), Select(id, silent?),
+-- Refresh() repaints the row buttons
 local List = Base.Class("List")
 
-local ROW, ROW_PICTURE, PICTURE = 30, 42, 32
+local ROW, ROW_PICTURE, PICTURE, ACTION = 30, 42, 32, 24
 
 function List.new(container, def)
     local self = setmetatable({}, List)
@@ -112,15 +114,86 @@ function List:Render(parent, maid)
         table.clear(rows)
     end
 
+    local expand = self.Def.Expand == true
+
     local function paintRow(row)
         local selected = self.Value ~= nil and row.Item.Id == self.Value
         row.Selected = selected
         Theme.Refresh(row.Frame, 0.12)
+        if row.Drawer then
+            row.Drawer.Visible = selected
+            if row.Chevron then row.Chevron.Image = Util.IconId(selected and "chevron-up" or "chevron-down") or "" end
+        end
         for _, b in row.Buttons do
             local action, item = b.Action, row.Item
             b.Button.Visible = not action.Visible or action.Visible(item) ~= false
             b.On = action.Active ~= nil and action.Active(item) == true
             Theme.Refresh(b.Button, 0.12)
+            if b.Label then Theme.Refresh(b.Label, 0.12) end
+            if b.Icon then Theme.Refresh(b.Icon, 0.12) end
+        end
+    end
+
+    local function press(row, action, item)
+        if self.Locked then return end
+        Util.Safe(action.Callback, item)
+        task.defer(function() if row.Frame.Parent then paintRow(row) end end)
+    end
+
+    -- an open row's actions: labelled buttons that wrap onto more lines
+    local function drawer(row, item, holder)
+        local box = Util.New("Frame", {
+            Name = "Actions",
+            BackgroundTransparency = 1,
+            Size = UDim2.new(1, 0, 0, 0),
+            AutomaticSize = Enum.AutomaticSize.Y,
+            Visible = false,
+            LayoutOrder = 2,
+            Parent = holder,
+        })
+        Util.Padding(box, 2, 6, 6, 6)
+        local layout = Util.List(box, 4, Enum.FillDirection.Horizontal)
+        layout.Wraps = true
+        row.Drawer = box
+        for i, action in self.Def.Actions or {} do
+            local entry = { Action = action, On = false, Hover = false }
+            local button = Util.New("TextButton", {
+                Name = "Action",
+                Size = UDim2.fromOffset(0, ACTION),
+                AutomaticSize = Enum.AutomaticSize.X,
+                LayoutOrder = i,
+                Theme = {
+                    BackgroundColor3 = function(t) return entry.On and t.Accent or (entry.Hover and t.ElevatedHover or t.Elevated) end,
+                    BackgroundTransparency = function(t) return entry.On and 0.8 or t.ElevatedTransparency end,
+                },
+                Parent = box,
+            })
+            Util.Corner(6, button)
+            Util.Padding(button, 0, 9, 0, 8)
+            Util.List(button, 5, Enum.FillDirection.Horizontal, nil, Enum.VerticalAlignment.Center)
+            if action.Icon then
+                entry.Icon = Util.Icon(action.Icon, {
+                    Size = UDim2.fromOffset(13, 13),
+                    LayoutOrder = 1,
+                    Theme = { ImageColor3 = function(t) return entry.On and t.Accent or t.TextDim end },
+                    Parent = button,
+                })
+            end
+            entry.Label = Util.Label({
+                Text = tostring(action.Title or action.Tooltip or ""),
+                TextSize = 11,
+                Weight = Enum.FontWeight.Medium,
+                AutomaticSize = Enum.AutomaticSize.X,
+                Size = UDim2.fromScale(0, 1),
+                LayoutOrder = 2,
+                Theme = { TextColor3 = function(t) return entry.On and t.Accent or t.Text end },
+                Parent = button,
+            })
+            entry.Button = button
+            Util.Hover(button, function(on) entry.Hover = on; Theme.Refresh(button, 0.12) end)
+            if action.Title and action.Tooltip and action.Tooltip ~= action.Title then maid:Give(Tooltip.Attach(button, action.Tooltip)) end
+            button.MouseButton1Click:Connect(function() press(row, action, item) end)
+            table.insert(row.Buttons, entry)
         end
     end
 
@@ -128,22 +201,41 @@ function List:Render(parent, maid)
         local picture = item.Image ~= nil and item.Image ~= ""
         local height = picture and ROW_PICTURE or ROW
         local row = { Item = item, Buttons = {}, Hover = false, Selected = false }
-        local button = Util.New("TextButton", {
+        -- an expandable row: the row on top, its actions below it, one rounded block
+        local holder = expand and Util.New("Frame", {
             Name = "Row",
-            Size = UDim2.new(1, 0, 0, height),
+            Size = UDim2.new(1, 0, 0, 0),
+            AutomaticSize = Enum.AutomaticSize.Y,
             LayoutOrder = index,
             Theme = {
+                BackgroundColor3 = function(t) return row.Selected and t.Accent or (row.Hover and t.SurfaceHover or t.Surface) end,
+                BackgroundTransparency = function(t)
+                    if row.Selected then return 0.88 end
+                    return row.Hover and t.SurfaceTransparency * 0.6 or 1
+                end,
+            },
+            Parent = box,
+        }) or nil
+        if holder then
+            Util.Corner(6, holder)
+            Util.List(holder, 0)
+        end
+        local button = Util.New("TextButton", {
+            Name = holder and "Head" or "Row",
+            Size = UDim2.new(1, 0, 0, height),
+            LayoutOrder = holder and 1 or index,
+            Theme = holder and { BackgroundTransparency = function() return 1 end } or {
                 BackgroundColor3 = function(t) return row.Selected and t.Accent or (row.Hover and t.SurfaceHover or t.Surface) end,
                 BackgroundTransparency = function(t)
                     if row.Selected then return 0.82 end
                     return row.Hover and t.SurfaceTransparency * 0.6 or 1
                 end,
             },
-            Parent = box,
+            Parent = holder or box,
         })
-        row.Frame = button
+        row.Frame = holder or button
         Util.Corner(6, button)
-        Util.Hover(button, function(on) row.Hover = on; Theme.Refresh(button, 0.12) end)
+        Util.Hover(button, function(on) row.Hover = on; Theme.Refresh(row.Frame, 0.12) end)
         local x = 8
         if picture then
             local image = Util.New("ImageLabel", {
@@ -182,7 +274,15 @@ function List:Render(parent, maid)
                 Parent = right,
             })
         end
-        for i, action in self.Def.Actions or {} do
+        if expand then
+            row.Chevron = Util.Icon("chevron-down", {
+                Size = UDim2.fromOffset(14, 14),
+                LayoutOrder = 1,
+                Color = "TextMuted",
+                Parent = right,
+            })
+        end
+        for i, action in not expand and self.Def.Actions or {} do
             local entry = { Action = action, On = false }
             local icon = Util.New("ImageButton", {
                 Size = UDim2.fromOffset(20, 20),
@@ -197,13 +297,10 @@ function List:Render(parent, maid)
             })
             entry.Button = icon
             if action.Tooltip then maid:Give(Tooltip.Attach(icon, action.Tooltip)) end
-            icon.MouseButton1Click:Connect(function()
-                if self.Locked then return end
-                Util.Safe(action.Callback, item)
-                task.defer(function() if icon.Parent then paintRow(row) end end)
-            end)
+            icon.MouseButton1Click:Connect(function() press(row, action, item) end)
             table.insert(row.Buttons, entry)
         end
+        if holder then drawer(row, item, holder) end
         local text = Util.New("Frame", {
             BackgroundTransparency = 1,
             Position = UDim2.fromOffset(x, 0),
@@ -240,7 +337,11 @@ function List:Render(parent, maid)
         titleLabel.Name = "Title"
         button.MouseButton1Click:Connect(function()
             if self.Locked then return end
-            self:Select(item.Id)
+            if expand and self.Value == item.Id then
+                self:Select(nil, true)
+            else
+                self:Select(item.Id)
+            end
         end)
         rows[#rows + 1] = row
         paintRow(row)

@@ -8,7 +8,7 @@ local TextArea = import("Components/TextArea")
 
 -- def: Title, Default, Placeholder, Numeric, Min, Max, Step, MaxLength, Finished (default true: commit on enter / focus lost),
 --      Validate(text) -> ok, message, Icon, Multiline, Height, ClearOnFocus, Password (dots while not typing),
---      Callback(value)
+--      Callback(value); SetPlaceholder(text)
 local Input = Base.Class("Input")
 
 function Input.new(container, def)
@@ -75,6 +75,11 @@ function Input:Submit(text)
     return true
 end
 
+function Input:SetPlaceholder(text)
+    self.Def.Placeholder = text
+    self.StateChanged:Fire("Placeholder")
+end
+
 function Input:Text()
     if self.Numeric then return Util.Format(self.Value, self.Def.Step or (math.floor(self.Value) == self.Value and 1 or 0.01)) end
     return self.Value
@@ -108,7 +113,10 @@ function Input:RenderInline(parent, maid, props)
     end
     paint()
     maid:Give(self.Changed:Connect(paint))
-    maid:Give(self.StateChanged:Connect(function(what) if what == "Error" or what == "Locked" then paint() end end))
+    maid:Give(self.StateChanged:Connect(function(what)
+        if what == "Error" or what == "Locked" then paint() end
+        if what == "Placeholder" then box.PlaceholderText = self.Def.Placeholder or "" end
+    end))
     if self.Tooltip then maid:Give(Tooltip.Attach(field, function() return self.Error or self.Tooltip end)) end
     box.Focused:Connect(function()
         api.SetFocused(true)
@@ -199,7 +207,10 @@ function Input:Render(parent, maid)
     end
     paint()
     maid:Give(self.Changed:Connect(paint))
-    maid:Give(self.StateChanged:Connect(function(what) if what == "Error" or what == "Locked" then paint() end end))
+    maid:Give(self.StateChanged:Connect(function(what)
+        if what == "Error" or what == "Locked" then paint() end
+        if what == "Placeholder" then box.PlaceholderText = self.Def.Placeholder or "" end
+    end))
 
     box.Focused:Connect(function()
         api.SetFocused(true)

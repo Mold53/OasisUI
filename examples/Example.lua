@@ -534,6 +534,29 @@ do
         Callback = function(item) play(item) end,
     })
 
+    -- Expand: a click opens a row, its actions show below it with their titles
+    local following = {}
+    list:List({
+        Title = "Friends",
+        Expand = true,
+        Items = {
+            { Id = 1, Title = "Alex", Subtitle = "@alex_demo", Icon = "user-round" },
+            { Id = 2, Title = "Sam", Subtitle = "@sam_demo", Icon = "user-round" },
+            { Id = 3, Title = "Robin", Subtitle = "@robin_demo", Icon = "user-round" },
+        },
+        Actions = {
+            { Icon = "message-circle", Title = "Message", Callback = function(item)
+                notify("Message", "Hello, " .. item.Title .. "!")
+            end },
+            { Icon = "heart", Title = "Follow", Tooltip = "Accent while you follow them",
+              Active = function(item) return following[item.Id] == true end,
+              Callback = function(item) following[item.Id] = not following[item.Id] end },
+            { Icon = "copy", Title = "Copy Name", Callback = function(item)
+                notify("Copied", item.Subtitle)
+            end },
+        },
+    })
+
     local chat = Content:Section({ Title = "Chat", Icon = "message-circle", Side = "Left" })
     local box
     box = chat:Chat({
