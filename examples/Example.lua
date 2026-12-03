@@ -421,6 +421,7 @@ do
     local mirror = text:Label({ Text = "Typed", Value = "" })
     text:Input({ Title = "Live", Description = "Finished = false: fires on every keystroke", Finished = false, Callback = function(value) mirror:SetValue(value) end })
     text:Input({ Title = "Multiline", Multiline = true, Height = 64, Placeholder = "Notes…", Callback = report("Multiline") })
+    text:Input({ Title = "Password", Description = "Password = true: dots until focused", Password = true, Placeholder = "API key", Callback = function(value) event("Password", #value .. " characters") end })
 
     local numbers = Inputs:Section({ Title = "Numbers", Icon = "hash", Side = "Left" })
     numbers:Input({ Title = "Range 0 to 100", Numeric = true, Min = 0, Max = 100, Default = 50, Callback = report("Range 0 to 100") })
@@ -486,6 +487,94 @@ do
     progress:ProgressBar({ Title = "Custom colour and suffix", Value = 70, Max = 100, Suffix = " hp", Color = "Success" })
     live.Steps = progress:ProgressBar({ Title = "Custom format", Value = 3, Max = 8, Format = function(value, max) return string.format("%d of %d", value, max) end })
     live.Console = progress:Log({ Title = "Console", Height = 90, Monospace = true, MaxLines = 40 })
+end
+
+local Content = Window:Tab({ Title = "Content", Icon = "list-music" })
+do
+    -- a mock queue: List picks a song, Media plays it (the live loop below moves it on)
+    local songs = {
+        { Id = "a", Title = "Morning Run", Subtitle = "Demo Band", Icon = "music", Value = "3:04", Duration = 184 },
+        { Id = "b", Title = "Night Drive", Subtitle = "Demo Band", Icon = "music", Value = "2:47", Duration = 167 },
+        { Id = "c", Title = "Paper Planes", Subtitle = "The Placeholders", Icon = "music", Value = "3:31", Duration = 211 },
+        { Id = "d", Title = "Low Tide", Subtitle = "The Placeholders", Icon = "music", Value = "4:02", Duration = 242 },
+    }
+    local liked = {}
+    local player, queue
+
+    local function play(song)
+        queue:Select(song.Id, true)
+        player:Set({ Title = song.Title, Subtitle = song.Subtitle, Source = "Showcase", Duration = song.Duration, Position = 0,
+            Playing = true, Liked = liked[song.Id] == true, Lyric = "First line of " .. song.Title, NextLyric = "and the line after it" })
+    end
+    local function step(offset)
+        if #songs == 0 then return player:Set({ Playing = false }) end
+        local current = queue:Find(queue.Value) or songs[1]
+        local index = table.find(songs, current) or 1
+        play(songs[(index + offset - 1) % #songs + 1])
+    end
+
+    local list = Content:Section({ Title = "List", Icon = "list", Side = "Left" })
+    queue = list:List({
+        Title = "Queue",
+        Items = songs,
+        Empty = "Nothing queued",
+        Actions = {
+            { Icon = "heart", Tooltip = "Like", Active = function(item) return liked[item.Id] == true end,
+              Callback = function(item)
+                  liked[item.Id] = not liked[item.Id]
+                  queue:Refresh()
+                  if queue.Value == item.Id then player:Set({ Liked = liked[item.Id] }) end
+              end },
+            { Icon = "trash-2", Tooltip = "Remove", Callback = function(item)
+                local index = table.find(songs, item)
+                if index then table.remove(songs, index) end
+                queue:SetItems(songs)
+            end },
+        },
+        Callback = function(item) play(item) end,
+    })
+
+    local chat = Content:Section({ Title = "Chat", Icon = "message-circle", Side = "Left" })
+    local box
+    box = chat:Chat({
+        Title = "Assistant",
+        Height = 220,
+        Placeholder = "Say something",
+        Empty = "Messages show here. This demo answers with what you sent.",
+        Callback = function(text)
+            box:Add("user", text)
+            box:SetBusy(true, "Thinking")
+            task.delay(1.2, function()
+                if not box.Busy then return end
+                box:SetBusy(false)
+                box:Add("assistant", "You said: " .. text)
+            end)
+        end,
+        OnStop = function()
+            box:SetBusy(false)
+            box:Add("note", "Stopped")
+        end,
+    })
+
+    local now = Content:Section({ Title = "Media", Icon = "disc-3", Side = "Right" })
+    player = now:Media({
+        Empty = "Pick a song from the queue",
+        OnPlay = function(playing) player:Set({ Playing = playing }) end,
+        OnPrevious = function() step(-1) end,
+        OnNext = function() step(1) end,
+        OnSeek = function(seconds) player:SetPosition(seconds) end,
+        OnShuffle = function(on) player:Set({ Shuffle = on }) end,
+        OnRepeat = function(mode) player:Set({ Repeat = mode }) end,
+        OnLike = function(on)
+            if queue.Value then liked[queue.Value] = on; queue:Refresh() end
+            player:Set({ Liked = on })
+        end,
+    })
+    now:Paragraph({ Content = "Media shows a song: cover, level bars, lyrics, a seek bar, controls. The script feeds it with Set, SetPosition and SetLevel." })
+    live.Player = player
+    live.PlayerEnded = function()
+        if player.Value.Repeat == "One" then player:Set({ Position = 0 }) else step(1) end
+    end
 end
 
 local Feedback = Window:Tab({ Title = "Feedback", Icon = "bell" })
@@ -621,6 +710,17 @@ local frames, elapsed, download, ticks = 0, 0, 0, 0
 local connection = RunService.RenderStepped:Connect(function(dt)
     frames += 1
     elapsed += dt
+    local media = live.Player.Value
+    if media.Playing then
+        if media.Position + dt >= media.Duration then
+            live.PlayerEnded()
+        else
+            live.Player:SetPosition(media.Position + dt)
+        end
+        live.Player:SetLevel(0.35 + 0.3 * math.noise(os.clock() * 3, 0.5) + 0.2 * math.sin(os.clock() * 9))
+    elseif live.Player.Level > 0 then
+        live.Player:SetLevel(0)
+    end
     if elapsed < 0.5 then return end
     live.Fps:SetValue(math.floor(frames / elapsed + 0.5) .. " fps")
     if live.HudFps then

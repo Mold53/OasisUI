@@ -4,6 +4,25 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.11.0] - 2026-12-03
+
+### Added
+
+- `List` element: rows with an optional picture or icon, a title, a subtitle and a value, row buttons
+  (`Actions`, accent while `Active(item)`), a click selects a row. Grows with its rows up to `MaxHeight` or keeps a
+  fixed `Height`.
+- `Chat` element: a conversation in bubbles (user, assistant, note), a status line with animated dots while busy,
+  a message box that sends on Enter, a send button that turns into a stop button while busy.
+- `Media` element: now playing with cover, title, subtitle, source, level bars (`SetLevel` every frame), the current
+  and next lyric line, a seek bar that can be dragged, play / previous / next and shuffle, repeat (off, all, one)
+  and like toggles. Works on a card and in a panel, so a HUD panel can be a music player.
+- `Input({ Password = true })`: the value shows as dots while the box is not being typed in.
+- Icons: `pause`, `skip-back`, `skip-forward`, `repeat`, `repeat-1`, `list-music`, `disc-3`, `headphones`,
+  `mic-off`, `volume-1`, `volume-x`, `list-plus`, `user-x`, `user-search`, `heart-off`, `brain`, `message-circle`,
+  `bot-message-square`.
+- Showcase: a Content tab (a song queue in a `List`, a `Chat` that answers, a `Media` player running the queue) and
+  a password input.
+
 ## [1.10.0] - 2026-11-21
 
 ### Added
