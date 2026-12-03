@@ -20,6 +20,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Icons: `pause`, `skip-back`, `skip-forward`, `repeat`, `repeat-1`, `list-music`, `disc-3`, `headphones`,
   `mic-off`, `volume-1`, `volume-x`, `list-plus`, `user-x`, `user-search`, `heart-off`, `brain`, `message-circle`,
   `bot-message-square`.
+- Showcase: a Content tab (a song queue in a `List`, a `Chat` that answers, a `Media` player running the queue) and
+  a password input.
 
 ## [1.10.0] - 2026-11-21
 
