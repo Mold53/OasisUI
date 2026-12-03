@@ -7,7 +7,8 @@ local Tooltip = import("Components/Tooltip")
 local TextArea = import("Components/TextArea")
 
 -- def: Title, Default, Placeholder, Numeric, Min, Max, Step, MaxLength, Finished (default true: commit on enter / focus lost),
---      Validate(text) -> ok, message, Icon, Multiline, Height, ClearOnFocus, Callback(value)
+--      Validate(text) -> ok, message, Icon, Multiline, Height, ClearOnFocus, Password (dots while not typing),
+--      Callback(value)
 local Input = Base.Class("Input")
 
 function Input.new(container, def)
@@ -79,6 +80,12 @@ function Input:Text()
     return self.Value
 end
 
+-- what an unfocused box shows: a password as dots
+function Input:_display()
+    if self.Def.Password and not self.Numeric then return string.rep("•", utf8.len(self.Value) or #self.Value) end
+    return self:Text()
+end
+
 -- a compact box inside another element's row (Toggle Field); a rejected entry flashes the message and
 -- the last valid value comes back
 function Input:RenderInline(parent, maid, props)
@@ -96,17 +103,20 @@ function Input:RenderInline(parent, maid, props)
         Parent = field,
     })
     local function paint()
-        if not box:IsFocused() then box.Text = self:Text() end
+        if not box:IsFocused() then box.Text = self:_display() end
         api.SetStroke(self.Error and "Danger" or nil)
     end
     paint()
     maid:Give(self.Changed:Connect(paint))
     maid:Give(self.StateChanged:Connect(function(what) if what == "Error" or what == "Locked" then paint() end end))
     if self.Tooltip then maid:Give(Tooltip.Attach(field, function() return self.Error or self.Tooltip end)) end
-    box.Focused:Connect(function() api.SetFocused(true) end)
+    box.Focused:Connect(function()
+        api.SetFocused(true)
+        if self.Def.Password then box.Text = self:Text() end
+    end)
     box.FocusLost:Connect(function()
         api.SetFocused(false)
-        if self.Locked then box.Text = self:Text(); return end
+        if self.Locked then box.Text = self:_display(); return end
         if not self:Submit(box.Text) then
             local message = self.Error
             Tooltip.Show(message)
@@ -116,7 +126,7 @@ function Input:RenderInline(parent, maid, props)
                 self.StateChanged:Fire("Error")
             end)
         end
-        box.Text = self:Text()
+        box.Text = self:_display()
         paint()
     end)
     return field
@@ -181,7 +191,7 @@ function Input:Render(parent, maid)
 
     local finished = self.Def.Finished ~= false
     local function paint()
-        if not box:IsFocused() then box.Text = self:Text() end
+        if not box:IsFocused() then box.Text = self:_display() end
         clear.Visible = box.Text ~= "" and not self.Locked and not self.Numeric
         errorLabel.Visible = self.Error ~= nil
         errorLabel.Text = self.Error or ""
@@ -191,10 +201,13 @@ function Input:Render(parent, maid)
     maid:Give(self.Changed:Connect(paint))
     maid:Give(self.StateChanged:Connect(function(what) if what == "Error" or what == "Locked" then paint() end end))
 
-    box.Focused:Connect(function() api.SetFocused(true) end)
+    box.Focused:Connect(function()
+        api.SetFocused(true)
+        if self.Def.Password then box.Text = self:Text() end
+    end)
     box.FocusLost:Connect(function()
         api.SetFocused(false)
-        if self.Locked then box.Text = self:Text(); return end
+        if self.Locked then box.Text = self:_display(); return end
         if finished or self.Numeric then self:Submit(box.Text) end
         paint()
     end)

@@ -1,6 +1,6 @@
 {
     "name": "oasis-ui",
-    "version": "1.10.0",
+    "version": "1.11.0",
     "description": "Roblox UI library with module cards, rearrangeable columns, sub-tabs, favorites, search, a live theme editor and a config manager",
     "license": "MIT",
     "author": "Mold53",
@@ -10,7 +10,13 @@
         "url": "https://github.com/Mold53/OasisUI.git"
     },
     "bugs": "https://github.com/Mold53/OasisUI/issues",
-    "keywords": ["roblox", "luau", "ui-library", "roblox-ui", "script-hub"],
+    "keywords": [
+        "roblox",
+        "luau",
+        "ui-library",
+        "roblox-ui",
+        "script-hub"
+    ],
     "private": true,
     "type": "module",
     "scripts": {

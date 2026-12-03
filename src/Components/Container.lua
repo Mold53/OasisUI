@@ -32,6 +32,9 @@ local KINDS = {
     Image = { "Image" },
     Code = { "Code" },
     Log = { "Log" },
+    List = { "List" },
+    Chat = { "Chat" },
+    Media = { "Media" },
 }
 Container.Kinds = KINDS
 

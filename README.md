@@ -222,7 +222,7 @@ break the menu; one that does not yield has finished before the library goes on.
 | `Slider` | `Min`, `Max`, `Default`, `Step` or `Rounding`, `Prefix`, `Suffix`, `Format(v)`, `Input` (editable value, default on), `Buttons` (−/+), `Icons = { From, To }`, `ShowRange`, `Live` (default on) | `SetMin`, `SetMax` |
 | `Range` | as Slider, `Default = { lo, hi }`, `MinGap`; callback gets `(lo, hi)` | |
 | `Dropdown` | `Values` (strings or `{ Title, Value, Description, Icon }`), `Default`, `Multi`, `Search` (auto above 8), `AllowNone`, `Placeholder`, `MaxVisible`, `Action = { Icon, Tooltip, Callback(value) }` (a square button after the field) | `Refresh(values, keep?)`, `Add`, `Remove`, `Toggle(value)`, `IsSelected`, `GetValues` |
-| `Input` | `Default`, `Placeholder`, `Numeric`, `Min`, `Max`, `Step`, `MaxLength`, `Finished` (default on), `Validate(text) -> ok, message`, `Icon`, `Multiline` (scrolls, follows the caret), `Height`, `ClearOnFocus` | `Submit(text)` |
+| `Input` | `Default`, `Placeholder`, `Numeric`, `Min`, `Max`, `Step`, `MaxLength`, `Finished` (default on), `Validate(text) -> ok, message`, `Icon`, `Multiline` (scrolls, follows the caret), `Height`, `ClearOnFocus`, `Password` (dots while not typing) | `Submit(text)` |
 | `Keybind` | `Default`, `Mode = "Toggle" \| "Hold" \| "Always"`, `Modes`, `Listed`, capture options (below), `NeedsKeys = false` (stays shown when no key can be pressed), `Callback(state)`, `Pressed()`, `ChangedCallback(key)` | `GetKey`, `SetKey`, `SetMode`, `IsDown` |
 | `ColorPicker` | `Default`, `Transparency` (enables alpha), `Rainbow`; callback gets `(color, transparency)` | `SetRainbow(bool)` |
 | `Segmented` | `Values`, `Default` | |
@@ -231,6 +231,9 @@ break the menu; one that does not yield has finished before the library goes on.
 | `Paragraph` | `Title`, `Content` (rich text), `Icon` | `SetContent(text)` |
 | `ProgressBar` | `Value`, `Max`, `Suffix`, `Format(v, max)`, `Color` | `SetMax` |
 | `Log` | `Height` (default 140), `MaxLines`, `Monospace`, `Timestamps`, `AutoScroll` | `Add(text, colorToken?)`, `Clear()`, `Set(lines)` |
+| `List` | `Items = { { Id, Title, Subtitle, Image, Icon, Value } }`, `Height` (fixed; default grows up to `MaxHeight`, 240), `Empty`, `Selected`, `Actions = { { Icon, Tooltip, Callback(item), Active(item), Visible(item) } }` (row buttons), `Callback(item)` on a row click | `SetItems(items)`, `Select(id, silent?)`, `Find(id)`, `Refresh()` (repaints the row buttons) |
+| `Chat` | `Height` (default 260), `Placeholder`, `Empty`, `MaxMessages` (default 100), `Callback(text)` on send, `OnStop()` | `Add(role, text) -> message` (`"user"`, `"assistant"`, `"note"`; `message:Set(text)`, `message:Remove()`), `Clear()`, `SetBusy(busy, status?)`, `Messages()` |
+| `Media` | `Toggles` (default `{ "Shuffle", "Repeat", "Like" }`), `Visualizer`, `Lyrics`, `Controls` (all default on), `Empty`, `OnPlay(playing)`, `OnPrevious()`, `OnNext()`, `OnSeek(seconds)`, `OnShuffle(on)`, `OnRepeat("Off" | "All" | "One")`, `OnLike(on)` | `Set(state)` (`Image`, `Title`, `Subtitle`, `Source`, `Duration`, `Position`, `Playing`, `Shuffle`, `Repeat`, `Liked`, `Lyric`, `NextLyric`), `SetPosition(seconds)`, `SetLevel(0-1)`, `SetLyric(line, next)` |
 | `Divider` | `Text` | |
 | `Spacer` | `Height` | |
 | `Image` | `Image`, `Height` or `AspectRatio`, `Radius`, `ScaleType` | |

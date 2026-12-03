@@ -1,4 +1,4 @@
--- OasisUI v1.10.0 | MIT License | https://github.com/Mold53/OasisUI
+-- OasisUI v1.11.0 | MIT License | https://github.com/Mold53/OasisUI
 -- generated from src/ by build/bundle.mjs, do not edit
 local __modules, __cache = {}, {}
 local function import(name)
@@ -737,6 +737,9 @@ local KINDS = {
     Image = { "Image" },
     Code = { "Code" },
     Log = { "Log" },
+    List = { "List" },
+    Chat = { "Chat" },
+    Media = { "Media" },
 }
 Container.Kinds = KINDS
 
@@ -6061,7 +6064,9 @@ return {
     ["book-open"]              = "rbxassetid://129845326810392",
     ["bookmark"]               = "rbxassetid://121093149326239",
     ["bot"]                    = "rbxassetid://80451686744860",
+    ["bot-message-square"]     = "rbxassetid://96145330292478",
     ["box"]                    = "rbxassetid://101768155599700",
+    ["brain"]                  = "rbxassetid://92424107303177",
     ["brush"]                  = "rbxassetid://127035535799640",
     ["bug"]                    = "rbxassetid://83626408925438",
     ["calendar"]               = "rbxassetid://114792700814035",
@@ -6098,6 +6103,7 @@ return {
     ["crown"]                  = "rbxassetid://127843403295538",
     ["database"]               = "rbxassetid://126791525623846",
     ["diamond"]                = "rbxassetid://105846996304890",
+    ["disc-3"]                 = "rbxassetid://135470554736048",
     ["dot"]                    = "rbxassetid://137321056643916",
     ["download"]               = "rbxassetid://134814648082393",
     ["droplet"]                = "rbxassetid://100597455015098",
@@ -6130,7 +6136,9 @@ return {
     ["hammer"]                 = "rbxassetid://83545120140895",
     ["hand"]                   = "rbxassetid://130703864968637",
     ["hash"]                   = "rbxassetid://82890331678520",
+    ["headphones"]             = "rbxassetid://118833729589183",
     ["heart"]                  = "rbxassetid://116559368303288",
+    ["heart-off"]              = "rbxassetid://89748414415617",
     ["history"]                = "rbxassetid://123980022019922",
     ["hourglass"]              = "rbxassetid://86160434939203",
     ["house"]                  = "rbxassetid://98755624629571",
@@ -6148,6 +6156,8 @@ return {
     ["link"]                   = "rbxassetid://131607023382430",
     ["list"]                   = "rbxassetid://113179976918783",
     ["list-filter"]            = "rbxassetid://103321376129527",
+    ["list-music"]             = "rbxassetid://126380635781840",
+    ["list-plus"]              = "rbxassetid://112384738137814",
     ["loader"]                 = "rbxassetid://78408734580845",
     ["loader-circle"]          = "rbxassetid://116535712789945",
     ["lock"]                   = "rbxassetid://134724289526879",
@@ -6158,8 +6168,10 @@ return {
     ["map"]                    = "rbxassetid://95107167260947",
     ["maximize-2"]             = "rbxassetid://73085922906397",
     ["menu"]                   = "rbxassetid://77021539815611",
+    ["message-circle"]         = "rbxassetid://127255077587058",
     ["message-square"]         = "rbxassetid://83881670383280",
     ["mic"]                    = "rbxassetid://89640799126523",
+    ["mic-off"]                = "rbxassetid://82123034444822",
     ["minimize-2"]             = "rbxassetid://116269596042539",
     ["minus"]                  = "rbxassetid://118026365011536",
     ["monitor"]                = "rbxassetid://72664649203050",
@@ -6175,6 +6187,7 @@ return {
     ["palette"]                = "rbxassetid://86350350950064",
     ["panel-left"]             = "rbxassetid://97419752870313",
     ["paperclip"]              = "rbxassetid://92088291163453",
+    ["pause"]                  = "rbxassetid://74873705394436",
     ["pencil"]                 = "rbxassetid://137986121120732",
     ["pin"]                    = "rbxassetid://120978111007514",
     ["pipette"]                = "rbxassetid://133167932934404",
@@ -6184,6 +6197,8 @@ return {
     ["radar"]                  = "rbxassetid://138528222906635",
     ["radio"]                  = "rbxassetid://85611589536956",
     ["refresh-cw"]             = "rbxassetid://138133190015277",
+    ["repeat"]                 = "rbxassetid://121886242955173",
+    ["repeat-1"]               = "rbxassetid://130144534857095",
     ["rocket"]                 = "rbxassetid://87412317685854",
     ["rotate-ccw"]             = "rbxassetid://110116685948665",
     ["ruler"]                  = "rbxassetid://81432445547423",
@@ -6200,6 +6215,8 @@ return {
     ["shrink"]                 = "rbxassetid://90953687918880",
     ["shuffle"]                = "rbxassetid://132382786975101",
     ["signal"]                 = "rbxassetid://78424889355261",
+    ["skip-back"]              = "rbxassetid://70466132711334",
+    ["skip-forward"]           = "rbxassetid://124844823753990",
     ["skull"]                  = "rbxassetid://137726256442333",
     ["sliders-horizontal"]     = "rbxassetid://85538382643347",
     ["sliders-vertical"]       = "rbxassetid://101190569086853",
@@ -6228,8 +6245,12 @@ return {
     ["upload"]                 = "rbxassetid://138212042425501",
     ["user"]                   = "rbxassetid://81589895647169",
     ["user-round"]             = "rbxassetid://136485052187963",
+    ["user-search"]            = "rbxassetid://101335649828115",
+    ["user-x"]                 = "rbxassetid://139748155894754",
     ["users"]                  = "rbxassetid://115398113982385",
+    ["volume-1"]               = "rbxassetid://98514588731639",
     ["volume-2"]               = "rbxassetid://89344380902620",
+    ["volume-x"]               = "rbxassetid://139252359189540",
     ["wand-sparkles"]          = "rbxassetid://82546429942392",
     ["wifi"]                   = "rbxassetid://104669375183960",
     ["wind"]                   = "rbxassetid://114551690399915",
@@ -7765,6 +7786,312 @@ end
 return ButtonRow
 end
 
+__modules["Elements/Chat"] = function(...)
+local import = ...
+local Base = import("Elements/Base")
+local Util = import("Core/Util")
+local Theme = import("Core/Theme")
+local Row = import("Components/Row")
+local Tooltip = import("Components/Tooltip")
+
+-- a conversation: bubbles (Role "user" right in the accent colour, "assistant" left, "note" centred and small),
+-- a status line while busy, a message box with a send button (a stop button while busy).
+-- def: Title, Height (default 260), Placeholder, Empty (text before the first message), MaxMessages (default 100),
+-- Callback(text) on send, OnStop(). Add(role, text) -> message (message:Set(text), message:Remove()), Clear(),
+-- SetBusy(busy, status?), Messages() -> { { Role, Text } }
+local Chat = Base.Class("Chat")
+
+function Chat.new(container, def)
+    local self = setmetatable({}, Chat)
+    Base.Init(self, container, def)
+    self.Value = {}
+    self.Busy = false
+    self.Status = nil
+    self.NoSave = true
+    self._seq = 0
+    return self
+end
+
+function Chat:Add(role, text)
+    self._seq += 1
+    local msg = { Id = self._seq, Role = role or "assistant", Text = tostring(text or "") }
+    table.insert(self.Value, msg)
+    while #self.Value > (self.Def.MaxMessages or 100) do
+        local old = table.remove(self.Value, 1)
+        self.Changed:Fire("Remove", old)
+    end
+    self.Changed:Fire("Add", msg)
+    local chat = self
+    return {
+        Id = msg.Id,
+        Set = function(_, value)
+            msg.Text = tostring(value or "")
+            chat.Changed:Fire("Set", msg)
+        end,
+        Remove = function()
+            local index = table.find(chat.Value, msg)
+            if index then table.remove(chat.Value, index) end
+            chat.Changed:Fire("Remove", msg)
+        end,
+    }
+end
+
+function Chat:Clear()
+    table.clear(self.Value)
+    self.Changed:Fire("Clear")
+end
+
+function Chat:Messages()
+    local out = {}
+    for _, msg in self.Value do out[#out + 1] = { Role = msg.Role, Text = msg.Text } end
+    return out
+end
+
+function Chat:SetBusy(busy, status)
+    self.Busy = busy and true or false
+    self.Status = busy and status or nil
+    self.StateChanged:Fire("Busy")
+end
+
+-- the Set of the shared model is a whole conversation: { { Role, Text } }
+function Chat:Set(list)
+    self:Clear()
+    for _, msg in type(list) == "table" and list or {} do self:Add(msg.Role, msg.Text) end
+end
+
+function Chat:Get() return self:Messages() end
+
+function Chat:_send(text)
+    text = tostring(text or ""):match("^%s*(.-)%s*$")
+    if text == "" or self.Locked or self.Busy then return false end
+    Util.Safe(self.Def.Callback, text)
+    return true
+end
+
+function Chat:Render(parent, maid)
+    local frame = maid:Give(Util.New("Frame", {
+        Name = "Chat",
+        BackgroundTransparency = 1,
+        Size = UDim2.new(1, 0, 0, 0),
+        AutomaticSize = Enum.AutomaticSize.Y,
+        Visible = self:Shown(),
+        Parent = parent,
+    }))
+    Util.List(frame, 6)
+    if self.Def.Title then
+        Util.Label({ Text = self.Def.Title, TextSize = 12, Weight = Enum.FontWeight.Medium, Size = UDim2.new(1, 0, 0, 16), LayoutOrder = 1, Parent = frame })
+    end
+    local box = Util.New("ScrollingFrame", {
+        Size = UDim2.new(1, 0, 0, self.Def.Height or 260),
+        ScrollBarThickness = 3,
+        BackgroundTransparency = 0,
+        LayoutOrder = 2,
+        Theme = {
+            BackgroundColor3 = "Background",
+            BackgroundTransparency = function() return 0.25 end,
+            ScrollBarImageColor3 = "TextMuted",
+        },
+        Parent = frame,
+    })
+    Util.Corner("ElementRadius", box)
+    Util.Stroke(box)
+    Util.Padding(box, 8, 8, 8, 8)
+    Util.AutoCanvas(box, Util.List(box, 6))
+
+    local empty = Util.Label({
+        Text = self.Def.Empty or "No messages yet.",
+        TextSize = 11,
+        Color = "TextMuted",
+        TextWrapped = true,
+        TextXAlignment = Enum.TextXAlignment.Center,
+        Size = UDim2.new(1, 0, 0, 0),
+        AutomaticSize = Enum.AutomaticSize.Y,
+        Parent = box,
+    })
+
+    -- bubbles are as wide as their text, at most 82 % of the box
+    local bubbles = {}
+    local limits = {}
+    local function maxWidth()
+        return math.max(80, math.floor(box.AbsoluteSize.X / math.max(Util.ScaleOf(box), 0.01) * 0.82) - 20)
+    end
+    local function follow()
+        task.defer(function()
+            if box.Parent then box.CanvasPosition = Vector2.new(0, math.huge) end
+        end)
+    end
+
+    local function addBubble(msg)
+        local note = msg.Role == "note"
+        local mine = msg.Role == "user"
+        local line = Util.New("Frame", {
+            Name = "Message",
+            BackgroundTransparency = 1,
+            Size = UDim2.new(1, 0, 0, 0),
+            AutomaticSize = Enum.AutomaticSize.Y,
+            LayoutOrder = msg.Id,
+            Parent = box,
+        })
+        Util.List(line, 0, Enum.FillDirection.Horizontal,
+            note and Enum.HorizontalAlignment.Center or (mine and Enum.HorizontalAlignment.Right or Enum.HorizontalAlignment.Left))
+        local bubble = Util.New("Frame", {
+            Size = UDim2.fromOffset(0, 0),
+            AutomaticSize = Enum.AutomaticSize.XY,
+            BackgroundTransparency = note and 1 or 0,
+            Theme = {
+                BackgroundColor3 = mine and "Accent" or "Elevated",
+                BackgroundTransparency = function(t) return note and 1 or (mine and 0.15 or t.ElevatedTransparency) end,
+            },
+            Parent = line,
+        })
+        Util.Corner(10, bubble)
+        if not note then Util.Padding(bubble, 6, 10, 6, 10) end
+        local label = Util.Label({
+            Text = msg.Text,
+            TextSize = note and 10 or 12,
+            Color = mine and "OnAccent" or (note and "TextMuted" or "Text"),
+            TextWrapped = true,
+            RichText = false,
+            Size = UDim2.fromOffset(0, 0),
+            AutomaticSize = Enum.AutomaticSize.XY,
+            TextXAlignment = note and Enum.TextXAlignment.Center or Enum.TextXAlignment.Left,
+            Parent = bubble,
+        })
+        local limit = Util.New("UISizeConstraint", { MaxSize = Vector2.new(maxWidth(), math.huge), Parent = label })
+        limits[msg] = limit
+        bubbles[msg] = { Line = line, Label = label }
+        empty.Visible = false
+        follow()
+    end
+
+    local function removeBubble(msg)
+        local b = bubbles[msg]
+        if b then b.Line:Destroy() end
+        bubbles[msg], limits[msg] = nil, nil
+        empty.Visible = next(bubbles) == nil
+    end
+
+    for _, msg in self.Value do addBubble(msg) end
+    empty.Visible = #self.Value == 0
+    maid:Give(box:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
+        local width = maxWidth()
+        for _, limit in limits do limit.MaxSize = Vector2.new(width, math.huge) end
+    end))
+
+    -- status line (animated dots) while busy
+    local status = Util.Label({
+        Text = "",
+        TextSize = 10,
+        Color = "TextMuted",
+        TextTruncate = Enum.TextTruncate.AtEnd,
+        Size = UDim2.new(1, 0, 0, 12),
+        Visible = false,
+        LayoutOrder = 3,
+        Parent = frame,
+    })
+
+    -- message box + send / stop
+    local inputRow = Util.New("Frame", {
+        BackgroundTransparency = 1,
+        Size = UDim2.new(1, 0, 0, 30),
+        LayoutOrder = 4,
+        Parent = frame,
+    })
+    local field, api = Row.Field(inputRow, { Size = UDim2.new(1, -36, 1, 0) })
+    local textBox = Util.New("TextBox", {
+        Size = UDim2.new(1, -16, 1, 0),
+        Position = UDim2.fromOffset(8, 0),
+        Text = "",
+        PlaceholderText = self.Def.Placeholder or "Message",
+        TextSize = 12,
+        ClearTextOnFocus = false,
+        ClipsDescendants = true,
+        Theme = { TextColor3 = "Text", PlaceholderColor3 = "TextMuted", FontFace = Theme.Font(Enum.FontWeight.Medium) },
+        Parent = field,
+    })
+    local hover = false
+    local send = Util.New("ImageButton", {
+        AnchorPoint = Vector2.new(1, 0),
+        Position = UDim2.new(1, 0, 0, 0),
+        Size = UDim2.fromOffset(30, 30),
+        BackgroundTransparency = 0,
+        Theme = {
+            BackgroundColor3 = function(t) return hover and t.AccentAlt or t.Accent end,
+            ImageColor3 = "OnAccent",
+        },
+        Parent = inputRow,
+    })
+    Util.Corner(6, send)
+    local glyph = Util.New("ImageLabel", {
+        AnchorPoint = Vector2.new(0.5, 0.5),
+        Position = UDim2.fromScale(0.5, 0.5),
+        Size = UDim2.fromOffset(14, 14),
+        Image = Util.IconId("send") or "",
+        Theme = { ImageColor3 = "OnAccent" },
+        Parent = send,
+    })
+    Util.Hover(send, function(on) hover = on; Theme.Refresh(send, 0.12) end)
+    maid:Give(Tooltip.Attach(send, function() return self.Busy and "Stop" or "Send" end))
+
+    local dots = 0
+    local function paintBusy()
+        glyph.Image = Util.IconId(self.Busy and "square" or "send") or ""
+        status.Visible = self.Busy
+        status.Text = self.Busy and ((self.Status or "Thinking") .. string.rep(".", dots % 4)) or ""
+    end
+    paintBusy()
+    local ticker = task.spawn(function()
+        while true do
+            task.wait(0.4)
+            if self.Busy then
+                dots += 1
+                paintBusy()
+            end
+        end
+    end)
+    maid:Give(function() task.cancel(ticker) end)
+
+    local function submit()
+        if self:_send(textBox.Text) then textBox.Text = "" end
+    end
+    textBox.Focused:Connect(function() api.SetFocused(true) end)
+    textBox.FocusLost:Connect(function(enter)
+        api.SetFocused(false)
+        if enter then submit() end
+    end)
+    send.MouseButton1Click:Connect(function()
+        if self.Busy then
+            Util.Safe(self.Def.OnStop)
+        else
+            submit()
+        end
+    end)
+
+    maid:Give(self.Changed:Connect(function(what, msg)
+        if what == "Add" then
+            addBubble(msg)
+        elseif what == "Set" then
+            local b = bubbles[msg]
+            if b then b.Label.Text = msg.Text; follow() end
+        elseif what == "Remove" then
+            removeBubble(msg)
+        elseif what == "Clear" then
+            for m in table.clone(bubbles) do removeBubble(m) end
+        end
+    end))
+    maid:Give(self.StateChanged:Connect(function(what)
+        if what == "Busy" then
+            paintBusy()
+        elseif what == "Visible" then
+            frame.Visible = self:Shown()
+        end
+    end))
+    return frame
+end
+
+return Chat
+end
+
 __modules["Elements/Code"] = function(...)
 local import = ...
 local Base = import("Elements/Base")
@@ -9034,7 +9361,8 @@ local Tooltip = import("Components/Tooltip")
 local TextArea = import("Components/TextArea")
 
 -- def: Title, Default, Placeholder, Numeric, Min, Max, Step, MaxLength, Finished (default true: commit on enter / focus lost),
---      Validate(text) -> ok, message, Icon, Multiline, Height, ClearOnFocus, Callback(value)
+--      Validate(text) -> ok, message, Icon, Multiline, Height, ClearOnFocus, Password (dots while not typing),
+--      Callback(value)
 local Input = Base.Class("Input")
 
 function Input.new(container, def)
@@ -9106,6 +9434,12 @@ function Input:Text()
     return self.Value
 end
 
+-- what an unfocused box shows: a password as dots
+function Input:_display()
+    if self.Def.Password and not self.Numeric then return string.rep("•", utf8.len(self.Value) or #self.Value) end
+    return self:Text()
+end
+
 -- a compact box inside another element's row (Toggle Field); a rejected entry flashes the message and
 -- the last valid value comes back
 function Input:RenderInline(parent, maid, props)
@@ -9123,17 +9457,20 @@ function Input:RenderInline(parent, maid, props)
         Parent = field,
     })
     local function paint()
-        if not box:IsFocused() then box.Text = self:Text() end
+        if not box:IsFocused() then box.Text = self:_display() end
         api.SetStroke(self.Error and "Danger" or nil)
     end
     paint()
     maid:Give(self.Changed:Connect(paint))
     maid:Give(self.StateChanged:Connect(function(what) if what == "Error" or what == "Locked" then paint() end end))
     if self.Tooltip then maid:Give(Tooltip.Attach(field, function() return self.Error or self.Tooltip end)) end
-    box.Focused:Connect(function() api.SetFocused(true) end)
+    box.Focused:Connect(function()
+        api.SetFocused(true)
+        if self.Def.Password then box.Text = self:Text() end
+    end)
     box.FocusLost:Connect(function()
         api.SetFocused(false)
-        if self.Locked then box.Text = self:Text(); return end
+        if self.Locked then box.Text = self:_display(); return end
         if not self:Submit(box.Text) then
             local message = self.Error
             Tooltip.Show(message)
@@ -9143,7 +9480,7 @@ function Input:RenderInline(parent, maid, props)
                 self.StateChanged:Fire("Error")
             end)
         end
-        box.Text = self:Text()
+        box.Text = self:_display()
         paint()
     end)
     return field
@@ -9208,7 +9545,7 @@ function Input:Render(parent, maid)
 
     local finished = self.Def.Finished ~= false
     local function paint()
-        if not box:IsFocused() then box.Text = self:Text() end
+        if not box:IsFocused() then box.Text = self:_display() end
         clear.Visible = box.Text ~= "" and not self.Locked and not self.Numeric
         errorLabel.Visible = self.Error ~= nil
         errorLabel.Text = self.Error or ""
@@ -9218,10 +9555,13 @@ function Input:Render(parent, maid)
     maid:Give(self.Changed:Connect(paint))
     maid:Give(self.StateChanged:Connect(function(what) if what == "Error" or what == "Locked" then paint() end end))
 
-    box.Focused:Connect(function() api.SetFocused(true) end)
+    box.Focused:Connect(function()
+        api.SetFocused(true)
+        if self.Def.Password then box.Text = self:Text() end
+    end)
     box.FocusLost:Connect(function()
         api.SetFocused(false)
-        if self.Locked then box.Text = self:Text(); return end
+        if self.Locked then box.Text = self:_display(); return end
         if finished or self.Numeric then self:Submit(box.Text) end
         paint()
     end)
@@ -9455,6 +9795,279 @@ end
 return Label
 end
 
+__modules["Elements/List"] = function(...)
+local import = ...
+local Base = import("Elements/Base")
+local Util = import("Core/Util")
+local Theme = import("Core/Theme")
+local Tooltip = import("Components/Tooltip")
+
+-- rows with an optional picture, a title, a subtitle and a value on the right; a click selects a row, row buttons
+-- act on it. def: Title, Items = { { Id, Title, Subtitle, Image, Icon, Value } }, Height (fixed scroll height;
+-- default: grows up to MaxHeight, 240), Empty (text while there are no rows), Selected (an Id),
+-- Actions = { { Icon, Tooltip, Callback(item), Active(item) -> bool (accent while true), Visible(item) -> bool } },
+-- Callback(item) when a row is clicked. SetItems(items), Select(id, silent?), Refresh() repaints the row buttons
+local List = Base.Class("List")
+
+local ROW, ROW_PICTURE, PICTURE = 30, 42, 32
+
+function List.new(container, def)
+    local self = setmetatable({}, List)
+    Base.Init(self, container, def)
+    self.Items = def.Items or {}
+    self.Value = def.Selected
+    self.NoSave = true
+    return self
+end
+
+function List:SetItems(items)
+    self.Items = items or {}
+    self.StateChanged:Fire("Items")
+end
+
+function List:Find(id)
+    for _, item in self.Items do
+        if item.Id == id then return item end
+    end
+    return nil
+end
+
+function List:Select(id, silent)
+    self.Value = id
+    self.StateChanged:Fire("Selected")
+    if not silent then
+        local item = self:Find(id)
+        if item then Util.Safe(self.Def.Callback, item) end
+    end
+end
+
+function List:Set(id, silent) self:Select(id, silent) end
+
+function List:Refresh()
+    self.StateChanged:Fire("Actions")
+end
+
+function List:Matches(query)
+    if Base.Matches(self, query) then return true end
+    for _, item in self.Items do
+        if (tostring(item.Title or "") .. " " .. tostring(item.Subtitle or "")):lower():find(query, 1, true) then return true end
+    end
+    return false
+end
+
+function List:Render(parent, maid)
+    local frame = maid:Give(Util.New("Frame", {
+        Name = "List",
+        BackgroundTransparency = 1,
+        Size = UDim2.new(1, 0, 0, 0),
+        AutomaticSize = Enum.AutomaticSize.Y,
+        Visible = self:Shown(),
+        Parent = parent,
+    }))
+    Util.List(frame, 6)
+    if self.Def.Title then
+        Util.Label({ Text = self.Def.Title, TextSize = 12, Weight = Enum.FontWeight.Medium, Size = UDim2.new(1, 0, 0, 16), LayoutOrder = 1, Parent = frame })
+    end
+    local box = Util.New("ScrollingFrame", {
+        Size = UDim2.new(1, 0, 0, self.Def.Height or 40),
+        ScrollBarThickness = 3,
+        AutomaticCanvasSize = Enum.AutomaticSize.None,
+        LayoutOrder = 2,
+        Theme = {
+            BackgroundColor3 = "Background",
+            BackgroundTransparency = function() return 0.25 end,
+            ScrollBarImageColor3 = "TextMuted",
+        },
+        BackgroundTransparency = 0,
+        Parent = frame,
+    })
+    Util.Corner("ElementRadius", box)
+    Util.Stroke(box)
+    Util.Padding(box, 4, 4, 4, 4)
+    local layout = Util.List(box, 2)
+    -- the canvas follows the rows; without a fixed Height the box grows with them up to MaxHeight
+    local function fit()
+        local content = layout.AbsoluteContentSize.Y / math.max(Util.ScaleOf(box), 0.01) + 8
+        box.CanvasSize = UDim2.fromOffset(0, content)
+        if not self.Def.Height then
+            box.Size = UDim2.new(1, 0, 0, math.clamp(content, 40, self.Def.MaxHeight or 240))
+        end
+    end
+    maid:Give(layout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(fit))
+
+    local empty = Util.Label({
+        Text = self.Def.Empty or "Nothing here yet.",
+        TextSize = 11,
+        Color = "TextMuted",
+        TextXAlignment = Enum.TextXAlignment.Center,
+        Size = UDim2.new(1, 0, 0, 30),
+        Parent = box,
+    })
+
+    local rows = {}
+    local function clearRows()
+        for _, row in rows do row.Frame:Destroy() end
+        table.clear(rows)
+    end
+
+    local function paintRow(row)
+        local selected = self.Value ~= nil and row.Item.Id == self.Value
+        row.Selected = selected
+        Theme.Refresh(row.Frame, 0.12)
+        for _, b in row.Buttons do
+            local action, item = b.Action, row.Item
+            b.Button.Visible = not action.Visible or action.Visible(item) ~= false
+            b.On = action.Active ~= nil and action.Active(item) == true
+            Theme.Refresh(b.Button, 0.12)
+        end
+    end
+
+    local function addRow(item, index)
+        local picture = item.Image ~= nil and item.Image ~= ""
+        local height = picture and ROW_PICTURE or ROW
+        local row = { Item = item, Buttons = {}, Hover = false, Selected = false }
+        local button = Util.New("TextButton", {
+            Name = "Row",
+            Size = UDim2.new(1, 0, 0, height),
+            LayoutOrder = index,
+            Theme = {
+                BackgroundColor3 = function(t) return row.Selected and t.Accent or (row.Hover and t.SurfaceHover or t.Surface) end,
+                BackgroundTransparency = function(t)
+                    if row.Selected then return 0.82 end
+                    return row.Hover and t.SurfaceTransparency * 0.6 or 1
+                end,
+            },
+            Parent = box,
+        })
+        row.Frame = button
+        Util.Corner(6, button)
+        Util.Hover(button, function(on) row.Hover = on; Theme.Refresh(button, 0.12) end)
+        local x = 8
+        if picture then
+            local image = Util.New("ImageLabel", {
+                Size = UDim2.fromOffset(PICTURE, PICTURE),
+                Position = UDim2.new(0, 5, 0.5, -PICTURE / 2),
+                Image = item.Image,
+                ScaleType = Enum.ScaleType.Crop,
+                BackgroundTransparency = 0,
+                Theme = { BackgroundColor3 = "Elevated" },
+                Parent = button,
+            })
+            Util.Corner(5, image)
+            x = PICTURE + 13
+        elseif item.Icon then
+            Util.Icon(item.Icon, { Size = UDim2.fromOffset(14, 14), Position = UDim2.new(0, 9, 0.5, -7), Color = "TextDim", Parent = button })
+            x = 30
+        end
+        -- row buttons and the value sit on the right, the text takes what is left
+        local right = Util.New("Frame", {
+            BackgroundTransparency = 1,
+            AnchorPoint = Vector2.new(1, 0.5),
+            Position = UDim2.new(1, -6, 0.5, 0),
+            Size = UDim2.fromOffset(0, 20),
+            AutomaticSize = Enum.AutomaticSize.X,
+            Parent = button,
+        })
+        Util.List(right, 4, Enum.FillDirection.Horizontal, Enum.HorizontalAlignment.Right, Enum.VerticalAlignment.Center)
+        if item.Value ~= nil then
+            Util.Label({
+                Text = tostring(item.Value),
+                TextSize = 11,
+                Color = "TextMuted",
+                Size = UDim2.fromOffset(0, 20),
+                AutomaticSize = Enum.AutomaticSize.X,
+                LayoutOrder = 0,
+                Parent = right,
+            })
+        end
+        for i, action in self.Def.Actions or {} do
+            local entry = { Action = action, On = false }
+            local icon = Util.New("ImageButton", {
+                Size = UDim2.fromOffset(20, 20),
+                Image = Util.IconId(action.Icon) or "",
+                LayoutOrder = i,
+                Theme = { ImageColor3 = function(t) return entry.On and t.Accent or t.TextMuted end },
+                Parent = right,
+            })
+            Util.New("UIPadding", {
+                PaddingTop = UDim.new(0, 3), PaddingBottom = UDim.new(0, 3), PaddingLeft = UDim.new(0, 3), PaddingRight = UDim.new(0, 3),
+                Parent = icon,
+            })
+            entry.Button = icon
+            if action.Tooltip then maid:Give(Tooltip.Attach(icon, action.Tooltip)) end
+            icon.MouseButton1Click:Connect(function()
+                if self.Locked then return end
+                Util.Safe(action.Callback, item)
+                task.defer(function() if icon.Parent then paintRow(row) end end)
+            end)
+            table.insert(row.Buttons, entry)
+        end
+        local text = Util.New("Frame", {
+            BackgroundTransparency = 1,
+            Position = UDim2.fromOffset(x, 0),
+            Size = UDim2.new(1, -x - 8, 1, 0),
+            Parent = button,
+        })
+        Util.List(text, 0, nil, nil, Enum.VerticalAlignment.Center)
+        local titleLabel = Util.Label({
+            Text = tostring(item.Title or ""),
+            TextSize = 12,
+            Weight = Enum.FontWeight.Medium,
+            TextTruncate = Enum.TextTruncate.AtEnd,
+            Size = UDim2.new(1, 0, 0, 15),
+            Parent = text,
+        })
+        if item.Subtitle and item.Subtitle ~= "" then
+            Util.Label({
+                Text = tostring(item.Subtitle),
+                TextSize = 10,
+                Color = "TextMuted",
+                TextTruncate = Enum.TextTruncate.AtEnd,
+                Size = UDim2.new(1, 0, 0, 13),
+                LayoutOrder = 1,
+                Parent = text,
+            })
+        end
+        -- the text stops where the right side starts
+        local function room()
+            local width = right.AbsoluteSize.X / math.max(Util.ScaleOf(right), 0.01)
+            text.Size = UDim2.new(1, -x - 12 - width, 1, 0)
+        end
+        maid:Give(right:GetPropertyChangedSignal("AbsoluteSize"):Connect(room))
+        task.defer(room)
+        titleLabel.Name = "Title"
+        button.MouseButton1Click:Connect(function()
+            if self.Locked then return end
+            self:Select(item.Id)
+        end)
+        rows[#rows + 1] = row
+        paintRow(row)
+    end
+
+    local function build()
+        clearRows()
+        empty.Visible = #self.Items == 0
+        for i, item in self.Items do addRow(item, i) end
+        task.defer(fit)
+    end
+    build()
+
+    maid:Give(self.StateChanged:Connect(function(what)
+        if what == "Items" then
+            build()
+        elseif what == "Selected" or what == "Actions" then
+            for _, row in rows do paintRow(row) end
+        elseif what == "Visible" then
+            frame.Visible = self:Shown()
+        end
+    end))
+    maid:Give(clearRows)
+    return frame
+end
+
+return List
+end
+
 __modules["Elements/Log"] = function(...)
 local import = ...
 local Base = import("Elements/Base")
@@ -9569,6 +10182,271 @@ function Log:Render(parent, maid)
 end
 
 return Log
+end
+
+__modules["Elements/Media"] = function(...)
+local import = ...
+local Base = import("Elements/Base")
+local Util = import("Core/Util")
+local Theme = import("Core/Theme")
+local Services = import("Core/Services")
+local Tooltip = import("Components/Tooltip")
+
+-- now playing: cover, title, subtitle, level bars, the current and next lyric line, a seek bar with times, play
+-- controls and toggles. def: Toggles (default { "Shuffle", "Repeat", "Like" }), Visualizer (default true), Lyrics
+-- (default true), Controls (default true), Empty (subtitle while nothing plays), OnPlay(playing), OnPrevious(),
+-- OnNext(), OnSeek(seconds), OnShuffle(on), OnRepeat("Off" | "All" | "One"), OnLike(on).
+-- Set(state) merges any of Image, Title, Subtitle, Source, Duration, Position, Playing, Shuffle, Repeat, Liked, Lyric,
+-- NextLyric; SetPosition(seconds) and SetLevel(0..1) are cheap enough for every frame; SetLyric(line, next)
+local Media = Base.Class("Media")
+
+local BARS = 18
+local REPEAT_NEXT = { Off = "All", All = "One", One = "Off" }
+
+function Media.new(container, def)
+    local self = setmetatable({}, Media)
+    Base.Init(self, container, def)
+    self.Value = { Position = 0, Duration = 0, Playing = false, Shuffle = false, Repeat = "Off", Liked = false }
+    self.Level = 0
+    self.NoSave = true
+    return self
+end
+
+function Media:Get() return table.clone(self.Value) end
+
+function Media:Set(state)
+    for key, value in type(state) == "table" and state or {} do self.Value[key] = value end
+    self.Changed:Fire("State")
+end
+
+function Media:SetPosition(seconds)
+    self.Value.Position = seconds or 0
+    self.Changed:Fire("Position")
+end
+
+function Media:SetLevel(level)
+    self.Level = math.clamp(level or 0, 0, 1)
+    self.Changed:Fire("Level")
+end
+
+function Media:SetLyric(line, nextLine)
+    self.Value.Lyric, self.Value.NextLyric = line, nextLine
+    self.Changed:Fire("Lyric")
+end
+
+local function clock(seconds)
+    seconds = math.max(0, math.floor(seconds or 0))
+    return ("%d:%02d"):format(seconds // 60, seconds % 60)
+end
+
+function Media:Render(parent, maid)
+    local def = self.Def
+    local frame = maid:Give(Util.New("Frame", {
+        Name = "Media",
+        BackgroundTransparency = 1,
+        Size = UDim2.new(1, 0, 0, 0),
+        AutomaticSize = Enum.AutomaticSize.Y,
+        Visible = self:Shown(),
+        Parent = parent,
+    }))
+    Util.List(frame, 8)
+
+    -- ── cover + text + bars ──
+    local top = Util.New("Frame", { BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 56), LayoutOrder = 1, Parent = frame })
+    local cover = Util.New("ImageLabel", {
+        Size = UDim2.fromOffset(56, 56),
+        ScaleType = Enum.ScaleType.Crop,
+        BackgroundTransparency = 0,
+        Theme = { BackgroundColor3 = "Elevated" },
+        Parent = top,
+    })
+    Util.Corner(8, cover)
+    Util.Stroke(cover)
+    local placeholder = Util.Icon("music", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(22, 22), Color = "TextMuted", Parent = cover })
+    local info = Util.New("Frame", { BackgroundTransparency = 1, Position = UDim2.fromOffset(66, 0), Size = UDim2.new(1, -66, 1, 0), Parent = top })
+    Util.List(info, 1, nil, nil, Enum.VerticalAlignment.Center)
+    local title = Util.Label({ TextSize = 13, Weight = Enum.FontWeight.SemiBold, TextTruncate = Enum.TextTruncate.AtEnd, Size = UDim2.new(1, 0, 0, 17), LayoutOrder = 1, Parent = info })
+    local subtitle = Util.Label({ TextSize = 11, Color = "TextDim", TextTruncate = Enum.TextTruncate.AtEnd, Size = UDim2.new(1, 0, 0, 14), LayoutOrder = 2, Parent = info })
+    local barsFrame = Util.New("Frame", { BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 16), LayoutOrder = 3, Parent = info })
+    Util.List(barsFrame, 2, Enum.FillDirection.Horizontal, nil, Enum.VerticalAlignment.Bottom)
+    local source = Util.Label({ TextSize = 9, Color = "TextMuted", Weight = Enum.FontWeight.Medium, Size = UDim2.fromOffset(0, 16), AutomaticSize = Enum.AutomaticSize.X, LayoutOrder = BARS + 1, Parent = barsFrame })
+    Util.Padding(source, 0, 0, 0, 6)
+    local bars, heights = {}, {}
+    if def.Visualizer ~= false then
+        for i = 1, BARS do
+            local bar = Util.New("Frame", { Size = UDim2.fromOffset(3, 2), LayoutOrder = i, Theme = { BackgroundColor3 = "Accent" }, Parent = barsFrame })
+            Util.Corner(UDim.new(1, 0), bar)
+            bars[i], heights[i] = bar, 2
+        end
+    end
+
+    -- ── lyrics ──
+    local lyric = Util.Label({ TextSize = 12, Weight = Enum.FontWeight.Medium, TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Center, Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, LayoutOrder = 2, Parent = frame })
+    local nextLyric = Util.Label({ TextSize = 11, Color = "TextMuted", TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Center, Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, LayoutOrder = 3, Parent = frame })
+
+    -- ── seek bar ──
+    local seek = Util.New("Frame", { BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 14), LayoutOrder = 4, Parent = frame })
+    local leftTime = Util.Label({ TextSize = 10, Color = "TextMuted", Size = UDim2.new(0, 34, 1, 0), Parent = seek })
+    local rightTime = Util.Label({ TextSize = 10, Color = "TextMuted", TextXAlignment = Enum.TextXAlignment.Right, AnchorPoint = Vector2.new(1, 0), Position = UDim2.fromScale(1, 0), Size = UDim2.new(0, 34, 1, 0), Parent = seek })
+    local track = Util.New("TextButton", {
+        AnchorPoint = Vector2.new(0, 0.5),
+        Position = UDim2.new(0, 38, 0.5, 0),
+        Size = UDim2.new(1, -76, 0, 4),
+        BackgroundTransparency = 0,
+        Theme = { BackgroundColor3 = "Elevated" },
+        Parent = seek,
+    })
+    Util.Corner(UDim.new(1, 0), track)
+    local fill = Util.New("Frame", { Size = UDim2.fromScale(0, 1), Theme = { BackgroundColor3 = "Accent" }, Parent = track })
+    Util.Corner(UDim.new(1, 0), fill)
+    local knob = Util.New("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0, 0.5), Size = UDim2.fromOffset(10, 10), Visible = false, Theme = { BackgroundColor3 = "Text" }, Parent = track })
+    Util.Corner(UDim.new(1, 0), knob)
+
+    -- ── controls ──
+    local controls = Util.New("Frame", { BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 32), LayoutOrder = 5, Visible = def.Controls ~= false, Parent = frame })
+    Util.List(controls, 10, Enum.FillDirection.Horizontal, Enum.HorizontalAlignment.Center, Enum.VerticalAlignment.Center)
+    local toggles = {}
+    for _, name in def.Toggles or { "Shuffle", "Repeat", "Like" } do toggles[name] = true end
+
+    local function iconButton(icon, order, size, tip, activeFn)
+        local hover = false
+        local button = Util.New("ImageButton", {
+            Size = UDim2.fromOffset(size, size),
+            Image = Util.IconId(icon) or "",
+            LayoutOrder = order,
+            Theme = {
+                ImageColor3 = function(t)
+                    if activeFn and activeFn() then return t.Accent end
+                    return hover and t.Text or t.TextDim
+                end,
+            },
+            Parent = controls,
+        })
+        Util.Hover(button, function(on) hover = on; Theme.Refresh(button, 0.1) end)
+        if tip then maid:Give(Tooltip.Attach(button, tip)) end
+        return button
+    end
+    local state = self.Value
+    local shuffle = toggles.Shuffle and iconButton("shuffle", 1, 16, "Shuffle", function() return state.Shuffle end)
+    local prev = iconButton("skip-back", 2, 18, "Previous")
+    local playHover = false
+    local play = Util.New("ImageButton", {
+        Size = UDim2.fromOffset(32, 32),
+        LayoutOrder = 3,
+        BackgroundTransparency = 0,
+        Theme = { BackgroundColor3 = function(t) return playHover and t.AccentAlt or t.Accent end },
+        Parent = controls,
+    })
+    Util.Corner(UDim.new(1, 0), play)
+    local playGlyph = Util.New("ImageLabel", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(15, 15), Theme = { ImageColor3 = "OnAccent" }, Parent = play })
+    Util.Hover(play, function(on) playHover = on; Theme.Refresh(play, 0.1) end)
+    local nextButton = iconButton("skip-forward", 4, 18, "Next")
+    local repeatButton = toggles.Repeat and iconButton("repeat", 5, 16, function() return "Repeat: " .. tostring(state.Repeat) end, function() return state.Repeat ~= "Off" end)
+    local like = toggles.Like and iconButton("heart", 6, 16, function() return state.Liked and "Liked" or "Like" end, function() return state.Liked end)
+
+    -- ── paint ──
+    local dragging, dragFraction = false, 0
+    local function paintPosition()
+        local duration = state.Duration or 0
+        local fraction = dragging and dragFraction or (duration > 0 and math.clamp((state.Position or 0) / duration, 0, 1) or 0)
+        fill.Size = UDim2.fromScale(fraction, 1)
+        knob.Position = UDim2.fromScale(fraction, 0.5)
+        leftTime.Text = clock(dragging and dragFraction * duration or state.Position)
+        rightTime.Text = duration > 0 and clock(duration) or "--:--"
+    end
+    local function paintLyric()
+        local show = def.Lyrics ~= false and state.Lyric ~= nil and state.Lyric ~= ""
+        lyric.Visible, nextLyric.Visible = show, show and state.NextLyric ~= nil and state.NextLyric ~= ""
+        lyric.Text, nextLyric.Text = show and state.Lyric or "", show and (state.NextLyric or "") or ""
+    end
+    local function paint()
+        local playing = state.Title ~= nil and state.Title ~= ""
+        cover.Image = state.Image or ""
+        placeholder.Visible = (state.Image or "") == ""
+        title.Text = playing and state.Title or "Nothing playing"
+        subtitle.Text = playing and (state.Subtitle or "") or (def.Empty or "")
+        source.Text = state.Source and string.upper(tostring(state.Source)) or ""
+        playGlyph.Image = Util.IconId(state.Playing and "pause" or "play") or ""
+        if repeatButton then repeatButton.Image = Util.IconId(state.Repeat == "One" and "repeat-1" or "repeat") or "" end
+        for _, b in { shuffle, repeatButton, like } do
+            if b then Theme.Refresh(b, 0.1) end
+        end
+        paintPosition()
+        paintLyric()
+    end
+    paint()
+
+    local function paintLevel()
+        if #bars == 0 then return end
+        local level, now = self.Level, os.clock()
+        for i, bar in bars do
+            local wobble = (math.noise(i * 0.43, now * 2.6) + 0.5)
+            local target = 2 + 14 * math.clamp(level * (0.35 + wobble * 0.9), 0, 1)
+            if not state.Playing then target = 2 end
+            heights[i] += (target - heights[i]) * 0.35
+            bar.Size = UDim2.fromOffset(3, math.floor(heights[i] + 0.5))
+        end
+    end
+
+    -- ── input ──
+    local function fractionAt(x)
+        local left, width = track.AbsolutePosition.X, math.max(track.AbsoluteSize.X, 1)
+        return math.clamp((x - left) / width, 0, 1)
+    end
+    track.InputBegan:Connect(function(input)
+        if self.Locked or (state.Duration or 0) <= 0 then return end
+        if input.UserInputType ~= Enum.UserInputType.MouseButton1 and input.UserInputType ~= Enum.UserInputType.Touch then return end
+        dragging, dragFraction = true, fractionAt(input.Position.X)
+        knob.Visible = true
+        paintPosition()
+    end)
+    maid:Give(Services.UserInputService.InputChanged:Connect(function(input)
+        if not dragging then return end
+        if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
+            dragFraction = fractionAt(input.Position.X)
+            paintPosition()
+        end
+    end))
+    maid:Give(Services.UserInputService.InputEnded:Connect(function(input)
+        if not dragging then return end
+        if input.UserInputType ~= Enum.UserInputType.MouseButton1 and input.UserInputType ~= Enum.UserInputType.Touch then return end
+        dragging = false
+        knob.Visible = false
+        local seconds = dragFraction * (state.Duration or 0)
+        state.Position = seconds
+        paintPosition()
+        Util.Safe(def.OnSeek, seconds)
+    end))
+    Util.Hover(track, function(on) knob.Visible = on or dragging end)
+
+    play.MouseButton1Click:Connect(function()
+        if self.Locked then return end
+        Util.Safe(def.OnPlay, not state.Playing)
+    end)
+    prev.MouseButton1Click:Connect(function() if not self.Locked then Util.Safe(def.OnPrevious) end end)
+    nextButton.MouseButton1Click:Connect(function() if not self.Locked then Util.Safe(def.OnNext) end end)
+    if shuffle then shuffle.MouseButton1Click:Connect(function() if not self.Locked then Util.Safe(def.OnShuffle, not state.Shuffle) end end) end
+    if repeatButton then repeatButton.MouseButton1Click:Connect(function() if not self.Locked then Util.Safe(def.OnRepeat, REPEAT_NEXT[state.Repeat] or "Off") end end) end
+    if like then like.MouseButton1Click:Connect(function() if not self.Locked then Util.Safe(def.OnLike, not state.Liked) end end) end
+
+    maid:Give(self.Changed:Connect(function(what)
+        if what == "Level" then
+            paintLevel()
+        elseif what == "Position" then
+            paintPosition()
+        elseif what == "Lyric" then
+            paintLyric()
+        else
+            paint()
+        end
+    end))
+    maid:Give(self.StateChanged:Connect(function(what)
+        if what == "Visible" then frame.Visible = self:Shown() end
+    end))
+    return frame
+end
+
+return Media
 end
 
 __modules["Elements/Paragraph"] = function(...)
@@ -10611,5 +11489,5 @@ return Library
 end
 
 local Library = import("init")
-Library.Version = "1.10.0"
+Library.Version = "1.11.0"
 return Library
