@@ -4,6 +4,16 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.12.0] - 2026-12-03
+
+### Added
+
+- `List({ Expand = true })`: a click opens a row and its `Actions` show below it as labelled buttons (`Title`, else
+  `Tooltip`; accent while `Active(item)`), wrapping onto more lines; a second click closes it, one row is open at a
+  time. Without `Expand` the actions stay icon buttons in the row.
+- `Input:SetPlaceholder(text)`: changes the hint of an empty box at runtime.
+- Showcase: an expandable list of friends in the Content tab.
+
 ## [1.11.0] - 2026-12-03
 
 ### Added
