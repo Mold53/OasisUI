@@ -4,6 +4,37 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.13.0] - 2026-12-04
+
+### Added
+
+- `Media({ Actions = { { Icon, Tooltip, Side, Callback(button), Active(), Visible() } } })`: extra icon buttons in
+  the controls row, after the toggles or with `Side = "Left"` before shuffle; accent while `Active()`, hidden while
+  `Visible()` returns false. `Media:Refresh()` repaints them.
+- `Media` state `HasLyrics`: the lyric block stays while it is true and shows dots between lines.
+- `Toggle({ Action = { Title, Icon, Tooltip, Callback(toggle) } })`: a button in the row before the switch, e.g. to
+  pick the value the switch applies. A press never flips the switch.
+- `Dialog({ Inputs = { { Title, Default, Placeholder, MaxLength, ReadOnly, Changed(text, dialog) }, … } })`: several
+  one-line fields, each with an optional title above it; Tab moves to the next one, Shift+Tab back, Enter in any
+  presses the primary button. An entry that is a list of fields puts them side by side in one row, sharing its
+  width; fields are numbered left to right, top to bottom. `dialog:GetValue(i)` / `SetValue(i, text)` (no `Changed`
+  then).
+- `Dialog({ Options = { Title, Values, Default, MaxVisible, Empty, Callback(value, dialog) } })`: a pick list of
+  strings or `{ Title, Value, Icon }`, one row selected or none (a second click clears it). `dialog:GetOption()` /
+  `SetOption(value)`.
+- Icon: `id-card`.
+
+### Fixed
+
+- `Dialog`: Enter presses the primary button also when a danger button comes after it.
+
+### Changed
+
+- `Media`: the play button stays in the middle of the controls whatever each side holds.
+- `Media` lyrics: a block of fixed height (two rows for the line, one for the next), so the seek bar no longer
+  moves when a line wraps; a line too long for two rows shrinks to fit. A new line slides in from below while the
+  last one slides out, the next line fades in.
+
 ## [1.12.0] - 2026-12-03
 
 ### Added
