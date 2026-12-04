@@ -8,13 +8,19 @@ local Tooltip = import("Components/Tooltip")
 -- now playing: cover, title, subtitle, level bars, the current and next lyric line, a seek bar with times, play
 -- controls and toggles. def: Toggles (default { "Shuffle", "Repeat", "Like" }), Visualizer (default true), Lyrics
 -- (default true), Controls (default true), Empty (subtitle while nothing plays), OnPlay(playing), OnPrevious(),
--- OnNext(), OnSeek(seconds), OnShuffle(on), OnRepeat("Off" | "All" | "One"), OnLike(on).
+-- OnNext(), OnSeek(seconds), OnShuffle(on), OnRepeat("Off" | "All" | "One"), OnLike(on), Actions = { { Icon,
+-- Tooltip, Side ("Left": before shuffle, else after the toggles), Callback(button), Active() -> bool (accent while
+-- true), Visible() -> bool } }. Play stays in the middle whatever each side holds.
 -- Set(state) merges any of Image, Title, Subtitle, Source, Duration, Position, Playing, Shuffle, Repeat, Liked, Lyric,
--- NextLyric; SetPosition(seconds) and SetLevel(0..1) are cheap enough for every frame; SetLyric(line, next)
+-- NextLyric, HasLyrics (the lyric block stays while true, dots between lines); SetPosition(seconds) and
+-- SetLevel(0..1) are cheap enough for every frame; SetLyric(line, next) slides the new line in; Refresh() repaints
+-- the action buttons
 local Media = Base.Class("Media")
 
 local BARS = 18
 local REPEAT_NEXT = { Off = "All", All = "One", One = "Off" }
+local LYRIC_H, NEXT_H = 32, 14                     -- the lyric block: two rows for the line, one for the next
+local GAP = "• • •"                                -- a pause between lyric lines
 
 function Media.new(container, def)
     local self = setmetatable({}, Media)
@@ -45,6 +51,10 @@ end
 function Media:SetLyric(line, nextLine)
     self.Value.Lyric, self.Value.NextLyric = line, nextLine
     self.Changed:Fire("Lyric")
+end
+
+function Media:Refresh()
+    self.Changed:Fire("State")
 end
 
 local function clock(seconds)
@@ -93,9 +103,15 @@ function Media:Render(parent, maid)
         end
     end
 
-    -- ── lyrics ──
-    local lyric = Util.Label({ TextSize = 12, Weight = Enum.FontWeight.Medium, TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Center, Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, LayoutOrder = 2, Parent = frame })
-    local nextLyric = Util.Label({ TextSize = 11, Color = "TextMuted", TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Center, Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, LayoutOrder = 3, Parent = frame })
+    -- ── lyrics: a block of fixed height so the seek bar never moves; a long line shrinks to fit two rows ──
+    local lyricBox = Util.New("Frame", { BackgroundTransparency = 1, ClipsDescendants = true, Visible = false, Size = UDim2.new(1, 0, 0, LYRIC_H + NEXT_H + 2), LayoutOrder = 2, Parent = frame })
+    local function lineLabel()
+        local label = Util.Label({ TextSize = 13, Weight = Enum.FontWeight.SemiBold, TextScaled = true, TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Center, TextTransparency = 1, Size = UDim2.new(1, 0, 0, LYRIC_H), Parent = lyricBox })
+        Util.New("UITextSizeConstraint", { MaxTextSize = 13, MinTextSize = 9, Parent = label })
+        return label
+    end
+    local lineLabels, front = { lineLabel(), lineLabel() }, 1   -- the line on screen and the one sliding out
+    local nextLyric = Util.Label({ TextSize = 11, Color = "TextMuted", TextTruncate = Enum.TextTruncate.AtEnd, TextXAlignment = Enum.TextXAlignment.Center, Position = UDim2.fromOffset(0, LYRIC_H + 2), Size = UDim2.new(1, 0, 0, NEXT_H), Parent = lyricBox })
 
     -- ── seek bar ──
     local seek = Util.New("Frame", { BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 14), LayoutOrder = 4, Parent = frame })
@@ -115,13 +131,29 @@ function Media:Render(parent, maid)
     local knob = Util.New("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0, 0.5), Size = UDim2.fromOffset(10, 10), Visible = false, Theme = { BackgroundColor3 = "Text" }, Parent = track })
     Util.Corner(UDim.new(1, 0), knob)
 
-    -- ── controls ──
+    -- ── controls: play in the middle, the other buttons in a group on each side of it ──
     local controls = Util.New("Frame", { BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 32), LayoutOrder = 5, Visible = def.Controls ~= false, Parent = frame })
-    Util.List(controls, 10, Enum.FillDirection.Horizontal, Enum.HorizontalAlignment.Center, Enum.VerticalAlignment.Center)
+    local function side(right)
+        local holder = Util.New("Frame", {
+            BackgroundTransparency = 1,
+            AnchorPoint = Vector2.new(right and 0 or 1, 0.5),
+            Position = UDim2.new(0.5, right and 26 or -26, 0.5, 0),
+            Size = UDim2.fromOffset(0, 32),
+            AutomaticSize = Enum.AutomaticSize.X,
+            Parent = controls,
+        })
+        Util.List(holder, 10, Enum.FillDirection.Horizontal, right and Enum.HorizontalAlignment.Left or Enum.HorizontalAlignment.Right, Enum.VerticalAlignment.Center)
+        return holder
+    end
+    local leftSide, rightSide = side(false), side(true)
     local toggles = {}
     for _, name in def.Toggles or { "Shuffle", "Repeat", "Like" } do toggles[name] = true end
+    local leftActions = 0
+    for _, action in def.Actions or {} do
+        if action.Side == "Left" then leftActions += 1 end
+    end
 
-    local function iconButton(icon, order, size, tip, activeFn)
+    local function iconButton(icon, order, size, tip, activeFn, parent)
         local hover = false
         local button = Util.New("ImageButton", {
             Size = UDim2.fromOffset(size, size),
@@ -133,19 +165,20 @@ function Media:Render(parent, maid)
                     return hover and t.Text or t.TextDim
                 end,
             },
-            Parent = controls,
+            Parent = parent or rightSide,
         })
         Util.Hover(button, function(on) hover = on; Theme.Refresh(button, 0.1) end)
         if tip then maid:Give(Tooltip.Attach(button, tip)) end
         return button
     end
     local state = self.Value
-    local shuffle = toggles.Shuffle and iconButton("shuffle", 1, 16, "Shuffle", function() return state.Shuffle end)
-    local prev = iconButton("skip-back", 2, 18, "Previous")
+    local shuffle = toggles.Shuffle and iconButton("shuffle", leftActions + 1, 16, "Shuffle", function() return state.Shuffle end, leftSide)
+    local prev = iconButton("skip-back", leftActions + 2, 18, "Previous", nil, leftSide)
     local playHover = false
     local play = Util.New("ImageButton", {
+        AnchorPoint = Vector2.new(0.5, 0.5),
+        Position = UDim2.fromScale(0.5, 0.5),
         Size = UDim2.fromOffset(32, 32),
-        LayoutOrder = 3,
         BackgroundTransparency = 0,
         Theme = { BackgroundColor3 = function(t) return playHover and t.AccentAlt or t.Accent end },
         Parent = controls,
@@ -153,9 +186,20 @@ function Media:Render(parent, maid)
     Util.Corner(UDim.new(1, 0), play)
     local playGlyph = Util.New("ImageLabel", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(15, 15), Theme = { ImageColor3 = "OnAccent" }, Parent = play })
     Util.Hover(play, function(on) playHover = on; Theme.Refresh(play, 0.1) end)
-    local nextButton = iconButton("skip-forward", 4, 18, "Next")
-    local repeatButton = toggles.Repeat and iconButton("repeat", 5, 16, function() return "Repeat: " .. tostring(state.Repeat) end, function() return state.Repeat ~= "Off" end)
-    local like = toggles.Like and iconButton("heart", 6, 16, function() return state.Liked and "Liked" or "Like" end, function() return state.Liked end)
+    local nextButton = iconButton("skip-forward", 1, 18, "Next")
+    local repeatButton = toggles.Repeat and iconButton("repeat", 2, 16, function() return "Repeat: " .. tostring(state.Repeat) end, function() return state.Repeat ~= "Off" end)
+    local like = toggles.Like and iconButton("heart", 3, 16, function() return state.Liked and "Liked" or "Like" end, function() return state.Liked end)
+    local actions, leftAt = {}, 0
+    for i, action in def.Actions or {} do
+        local left = action.Side == "Left"
+        if left then leftAt += 1 end
+        local button = iconButton(action.Icon, left and leftAt or 3 + i, 16, action.Tooltip,
+            function() return action.Active ~= nil and action.Active() == true end, left and leftSide or rightSide)
+        button.MouseButton1Click:Connect(function()
+            if not self.Locked then Util.Safe(action.Callback, button) end
+        end)
+        actions[#actions + 1] = { Action = action, Button = button }
+    end
 
     -- ── paint ──
     local dragging, dragFraction = false, 0
@@ -167,10 +211,38 @@ function Media:Render(parent, maid)
         leftTime.Text = clock(dragging and dragFraction * duration or state.Position)
         rightTime.Text = duration > 0 and clock(duration) or "--:--"
     end
-    local function paintLyric()
-        local show = def.Lyrics ~= false and state.Lyric ~= nil and state.Lyric ~= ""
-        lyric.Visible, nextLyric.Visible = show, show and state.NextLyric ~= nil and state.NextLyric ~= ""
-        lyric.Text, nextLyric.Text = show and state.Lyric or "", show and (state.NextLyric or "") or ""
+    -- a new line slides in from below while the last one slides out on top; a gap between lines shows dots
+    local shownLine = nil
+    local function paintLyric(animate)
+        local line = state.Lyric ~= nil and state.Lyric ~= "" and state.Lyric or nil
+        local on = def.Lyrics ~= false and (state.HasLyrics == true or line ~= nil)
+        lyricBox.Visible = on
+        if not on then
+            shownLine = nil
+            return
+        end
+        local text = line or GAP
+        local nextText = state.NextLyric or ""
+        if nextLyric.Text ~= nextText then
+            nextLyric.Text = nextText
+            if animate then
+                nextLyric.TextTransparency = 1
+                Util.Tween(nextLyric, 0.35, { TextTransparency = 0 })
+            end
+        end
+        if text == shownLine then return end
+        shownLine = text
+        local old, new = lineLabels[front], lineLabels[3 - front]
+        front = 3 - front
+        new.Text = text
+        if animate then
+            new.Position, new.TextTransparency = UDim2.fromOffset(0, 12), 1
+            Util.Tween(new, 0.3, { Position = UDim2.fromOffset(0, 0), TextTransparency = 0 })
+            Util.Tween(old, 0.25, { Position = UDim2.fromOffset(0, -12), TextTransparency = 1 })
+        else
+            new.Position, new.TextTransparency = UDim2.fromOffset(0, 0), 0
+            old.TextTransparency = 1
+        end
     end
     local function paint()
         local playing = state.Title ~= nil and state.Title ~= ""
@@ -183,6 +255,10 @@ function Media:Render(parent, maid)
         if repeatButton then repeatButton.Image = Util.IconId(state.Repeat == "One" and "repeat-1" or "repeat") or "" end
         for _, b in { shuffle, repeatButton, like } do
             if b then Theme.Refresh(b, 0.1) end
+        end
+        for _, a in actions do
+            a.Button.Visible = not a.Action.Visible or a.Action.Visible() ~= false
+            Theme.Refresh(a.Button, 0.1)
         end
         paintPosition()
         paintLyric()
@@ -248,7 +324,7 @@ function Media:Render(parent, maid)
         elseif what == "Position" then
             paintPosition()
         elseif what == "Lyric" then
-            paintLyric()
+            paintLyric(true)
         else
             paint()
         end

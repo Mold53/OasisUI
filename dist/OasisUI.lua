@@ -1,4 +1,4 @@
--- OasisUI v1.12.0 | MIT License | https://github.com/Mold53/OasisUI
+-- OasisUI v1.13.0 | MIT License | https://github.com/Mold53/OasisUI
 -- generated from src/ by build/bundle.mjs, do not edit
 local __modules, __cache = {}, {}
 local function import(name)
@@ -842,7 +842,11 @@ local STYLES = {
 
 -- options: Title, Content, Icon, Width, OnClose,
 --          Input = { Placeholder, Default, Multiline, Height, Monospace, ReadOnly },
---          Buttons = { { Title, Style, Callback(text, dialog) } }
+--          Inputs = { { Title, Placeholder, Default, MaxLength, ReadOnly, Changed(text, dialog) }, ... } (one-line fields;
+--                   an entry that is a list of fields puts them side by side, numbered left to right),
+--          Options = { Title, Values, Default, MaxVisible, Empty, Callback(value, dialog) } (a pick list, one or none),
+--          Buttons = { { Title, Style, Callback(text, dialog) } }: text is the first field's;
+--          dialog:GetValue(i) / SetValue(i, text), GetOption() / SetOption(value), SetError(text), Close()
 function Dialog.Open(root, options)
     local maid = Maid.new()
     local handle = {}
@@ -906,22 +910,58 @@ function Dialog.Open(root, options)
         })
     end
 
-    local box
-    local input = options.Input
-    if input then
-        local multiline = input.Multiline == true
+    -- text fields: Input (one, may be multiline) or Inputs (several single-line ones, each with an optional Title,
+    -- a list of them in one row)
+    local entries = options.Inputs or (options.Input and { options.Input }) or {}
+    local specs, boxes, written = {}, {}, {}     -- every field in reading order; written: box -> text SetValue put there
+    local fields = #entries > 0 and Util.New("Frame", {
+        BackgroundTransparency = 1,
+        Size = UDim2.new(1, 0, 0, 0),
+        AutomaticSize = Enum.AutomaticSize.Y,
+        LayoutOrder = 3,
+        ZIndex = 82,
+        Parent = card,
+    }) or nil
+    if fields then Util.List(fields, 8) end
+    local function addField(input, parent, order)
+        local index = #specs + 1
+        specs[index] = input
+        local multiline = input.Multiline == true and options.Inputs == nil
         local height = multiline and math.min(input.Height or 160, inner.Y - 170) or 30
+        local holder = parent
+        if input.Title then
+            holder = Util.New("Frame", {
+                BackgroundTransparency = 1,
+                Size = UDim2.new(1, 0, 0, 0),
+                AutomaticSize = Enum.AutomaticSize.Y,
+                LayoutOrder = order,
+                ZIndex = 82,
+                Parent = parent,
+            })
+            Util.List(holder, 4)
+            Util.Label({
+                Text = input.Title,
+                TextSize = 11,
+                Color = "TextDim",
+                Weight = Enum.FontWeight.Medium,
+                Size = UDim2.new(1, 0, 0, 14),
+                LayoutOrder = 1,
+                ZIndex = 82,
+                Parent = holder,
+            })
+        end
         local field = Util.New("Frame", {
             Size = UDim2.new(1, 0, 0, height),
-            LayoutOrder = 3,
+            LayoutOrder = input.Title and 2 or order,
             ZIndex = 82,
             Theme = { BackgroundColor3 = "Surface" },
-            Parent = card,
+            Parent = holder,
         })
         Util.Corner("ElementRadius", field)
         local stroke = Util.Stroke(field)
         local font = input.Monospace and function() return Font.new("rbxasset://fonts/families/RobotoMono.json") end
             or Theme.Font(Enum.FontWeight.Medium)
+        local box
         if multiline then
             -- long text scrolls inside the field and follows the caret
             local _
@@ -948,14 +988,180 @@ function Dialog.Open(root, options)
                 TextSize = 12,
                 TextEditable = input.ReadOnly ~= true,
                 TextYAlignment = Enum.TextYAlignment.Center,
+                ClipsDescendants = true,
                 ZIndex = 84,
                 Theme = { TextColor3 = input.ReadOnly and "TextDim" or "Text", PlaceholderColor3 = "TextMuted", FontFace = font },
                 Parent = field,
             })
+            -- MaxLength cuts, a typed tab never stays in a one-line field
+            box:GetPropertyChangedSignal("Text"):Connect(function()
+                local text = box.Text:gsub("\t", "")
+                if input.MaxLength and #text > input.MaxLength then text = text:sub(1, input.MaxLength) end
+                if text ~= box.Text then box.Text = text; return end
+                if written[box] == text then written[box] = nil; return end
+                if input.Changed then Util.Safe(input.Changed, text, handle) end
+            end)
         end
         box.Focused:Connect(function() Theme.Bind(stroke, { Color = "Accent" }) end)
         box.FocusLost:Connect(function() Theme.Bind(stroke, { Color = "Stroke" }) end)
-        handle.Input = box
+        boxes[index] = box
+    end
+    -- a row splits its width evenly, 8 px apart
+    for order, entry in entries do
+        if type(entry[1]) == "table" then
+            local line = Util.New("Frame", {
+                BackgroundTransparency = 1,
+                Size = UDim2.new(1, 0, 0, 0),
+                AutomaticSize = Enum.AutomaticSize.Y,
+                LayoutOrder = order,
+                ZIndex = 82,
+                Parent = fields,
+            })
+            Util.List(line, 8, Enum.FillDirection.Horizontal)
+            for i, input in entry do
+                local cell = Util.New("Frame", {
+                    BackgroundTransparency = 1,
+                    Size = UDim2.new(1 / #entry, -8 * (#entry - 1) / #entry, 0, 0),
+                    AutomaticSize = Enum.AutomaticSize.Y,
+                    LayoutOrder = i,
+                    ZIndex = 82,
+                    Parent = line,
+                })
+                addField(input, cell, 1)
+            end
+        else
+            addField(entry, fields, order)
+        end
+    end
+    local box = boxes[1]
+    handle.Input = box
+
+    -- Options: a pick list, one row selected or none; a second click on the selected row clears it
+    local pick = options.Options
+    local chosen, rows = nil, {}
+    if pick then
+        chosen = pick.Default
+        local block = Util.New("Frame", {
+            BackgroundTransparency = 1,
+            Size = UDim2.new(1, 0, 0, 0),
+            AutomaticSize = Enum.AutomaticSize.Y,
+            LayoutOrder = 4,
+            ZIndex = 82,
+            Parent = card,
+        })
+        Util.List(block, 4)
+        if pick.Title then
+            Util.Label({
+                Text = pick.Title,
+                TextSize = 11,
+                Color = "TextDim",
+                Weight = Enum.FontWeight.Medium,
+                Size = UDim2.new(1, 0, 0, 14),
+                LayoutOrder = 1,
+                ZIndex = 82,
+                Parent = block,
+            })
+        end
+        local values = pick.Values or {}
+        local ROW = 26
+        local list = Util.New("ScrollingFrame", {
+            Size = UDim2.new(1, 0, 0, math.max(1, math.min(#values, pick.MaxVisible or 5)) * (ROW + 2) + 6),
+            ScrollBarThickness = 3,
+            AutomaticCanvasSize = Enum.AutomaticSize.None,
+            LayoutOrder = 2,
+            ZIndex = 82,
+            BackgroundTransparency = 0,
+            Theme = { BackgroundColor3 = "Surface", ScrollBarImageColor3 = "TextMuted" },
+            Parent = block,
+        })
+        Util.Corner("ElementRadius", list)
+        Util.Stroke(list)
+        Util.Padding(list, 3, 3, 3, 3)
+        Util.AutoCanvas(list, Util.List(list, 2))
+        if #values == 0 then
+            Util.Label({
+                Text = pick.Empty or "Nothing to pick.",
+                TextSize = 12,
+                Color = "TextMuted",
+                Size = UDim2.new(1, 0, 0, ROW),
+                TextXAlignment = Enum.TextXAlignment.Center,
+                ZIndex = 83,
+                Parent = list,
+            })
+        end
+        for index, raw in values do
+            local option = type(raw) == "table" and raw or { Title = tostring(raw), Value = raw }
+            local value = option.Value
+            if value == nil then value = option.Title end
+            local entry = { Value = value, Hover = false }
+            local button = Util.New("TextButton", {
+                Size = UDim2.new(1, -4, 0, ROW),
+                LayoutOrder = index,
+                ZIndex = 83,
+                Theme = {
+                    BackgroundColor3 = "ElevatedHover",
+                    BackgroundTransparency = function() return entry.Hover and 0 or (chosen == value and 0.55 or 1) end,
+                },
+                Parent = list,
+            })
+            Util.Corner(5, button)
+            local mark = Util.Icon("check", {
+                Size = UDim2.fromOffset(12, 12),
+                AnchorPoint = Vector2.new(0.5, 0.5),
+                Position = UDim2.fromOffset(13, ROW / 2),
+                ZIndex = 84,
+                Theme = { ImageColor3 = "Accent", ImageTransparency = function() return chosen == value and 0 or 1 end },
+                Parent = button,
+            })
+            local x = 26
+            if option.Icon then
+                Util.Icon(option.Icon, { Size = UDim2.fromOffset(14, 14), Position = UDim2.fromOffset(x, 6), Color = "TextDim", ZIndex = 84, Parent = button })
+                x += 20
+            end
+            local label = Util.Label({
+                Text = option.Title,
+                TextSize = 12,
+                Weight = Enum.FontWeight.Medium,
+                TextTruncate = Enum.TextTruncate.AtEnd,
+                Size = UDim2.new(1, -x - 6, 1, 0),
+                Position = UDim2.fromOffset(x, 0),
+                ZIndex = 84,
+                Theme = { TextColor3 = function(t) return chosen == value and t.Text or t.TextDim end },
+                Parent = button,
+            })
+            entry.Paint = function()
+                Theme.Refresh(button, 0.1)
+                Theme.Refresh(mark, 0.1)
+                Theme.Refresh(label, 0.1)
+            end
+            Util.Hover(button, function(on) entry.Hover = on; Theme.Refresh(button, 0.1) end)
+            button.MouseButton1Click:Connect(function()
+                handle:SetOption(chosen ~= value and value or nil)
+                if pick.Callback then Util.Safe(pick.Callback, chosen, handle) end
+            end)
+            rows[#rows + 1] = entry
+        end
+    end
+
+    -- the text of input i (1 = the first), set without its Changed callback
+    function handle:GetValue(index)
+        local b = boxes[index or 1]
+        return b and b.Text or nil
+    end
+
+    function handle:SetValue(index, text)
+        local b = boxes[index or 1]
+        if not b or b.Text == (text or "") then return end
+        written[b] = text or ""
+        b.Text = text or ""
+    end
+
+    -- the picked option's value, nil when none; SetOption runs no callback
+    function handle:GetOption() return chosen end
+
+    function handle:SetOption(value)
+        chosen = value
+        for _, entry in rows do entry.Paint() end
     end
 
     local errorLabel = Util.Label({
@@ -964,12 +1170,12 @@ function Dialog.Open(root, options)
         Color = "Danger",
         Visible = false,
         Size = UDim2.new(1, 0, 0, 14),
-        LayoutOrder = 4,
+        LayoutOrder = 5,
         ZIndex = 82,
         Parent = card,
     })
 
-    local row = Util.New("Frame", { BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 30), LayoutOrder = 5, ZIndex = 82, Parent = card })
+    local row = Util.New("Frame", { BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 30), LayoutOrder = 6, ZIndex = 82, Parent = card })
     Util.List(row, 8, Enum.FillDirection.Horizontal, Enum.HorizontalAlignment.Right)
 
     function handle:Close()
@@ -987,7 +1193,7 @@ function Dialog.Open(root, options)
     end
 
     local buttons = options.Buttons or { { Title = "OK", Style = "Primary" } }
-    local submit
+    local submit, primary = nil, false
     for index, spec in buttons do
         local style = STYLES[spec.Style or (index == #buttons and "Primary" or "Secondary")] or STYLES.Secondary
         local state = { Hover = false }
@@ -1017,23 +1223,45 @@ function Dialog.Open(root, options)
             if not keep then handle:Close() end
         end
         button.MouseButton1Click:Connect(press)
-        if style == STYLES.Primary or style == STYLES.Danger then submit = press end
+        -- Enter presses the primary button, else the last danger one
+        if style == STYLES.Primary then
+            submit, primary = press, true
+        elseif style == STYLES.Danger and not primary then
+            submit = press
+        end
     end
-    -- Enter in the text field presses the primary button
-    if box then
-        box.FocusLost:Connect(function(enter)
+    -- Enter in a text field presses it
+    for _, b in boxes do
+        b.FocusLost:Connect(function(enter)
             if enter and submit then submit() end
         end)
     end
 
     maid:Give(Services.UserInputService.InputBegan:Connect(function(input)
-        if input.KeyCode == Enum.KeyCode.Escape then handle:Close() end
+        if input.KeyCode == Enum.KeyCode.Escape then
+            handle:Close()
+        elseif input.KeyCode == Enum.KeyCode.Tab and #boxes > 1 then
+            -- Tab moves to the next field, Shift+Tab back
+            for index, b in boxes do
+                if b:IsFocused() then
+                    local back = Services.UserInputService:IsKeyDown(Enum.KeyCode.LeftShift)
+                        or Services.UserInputService:IsKeyDown(Enum.KeyCode.RightShift)
+                    local nextBox = boxes[(index + (back and -2 or 0)) % #boxes + 1]
+                    task.defer(function() nextBox:CaptureFocus() end)
+                    break
+                end
+            end
+        end
     end))
 
     Util.Tween(shade, 0.18, { BackgroundTransparency = 0.45 })
     Util.Tween(scale, 0.2, { Scale = 1 }, Enum.EasingStyle.Back)
     -- touch: no keyboard popping up by itself, a tap on the field focuses it
-    if box and not input.ReadOnly and not Util.Touch() then task.defer(function() box:CaptureFocus() end) end
+    local first = nil
+    for index, b in boxes do
+        if not first and specs[index].ReadOnly ~= true then first = b end
+    end
+    if first and not Util.Touch() then task.defer(function() first:CaptureFocus() end) end
     return handle
 end
 
@@ -6142,6 +6370,7 @@ return {
     ["history"]                = "rbxassetid://123980022019922",
     ["hourglass"]              = "rbxassetid://86160434939203",
     ["house"]                  = "rbxassetid://98755624629571",
+    ["id-card"]                = "rbxassetid://75354294622640",
     ["image"]                  = "rbxassetid://112751259236831",
     ["info"]                   = "rbxassetid://124560466474914",
     ["key"]                    = "rbxassetid://96510194465420",
@@ -10307,13 +10536,19 @@ local Tooltip = import("Components/Tooltip")
 -- now playing: cover, title, subtitle, level bars, the current and next lyric line, a seek bar with times, play
 -- controls and toggles. def: Toggles (default { "Shuffle", "Repeat", "Like" }), Visualizer (default true), Lyrics
 -- (default true), Controls (default true), Empty (subtitle while nothing plays), OnPlay(playing), OnPrevious(),
--- OnNext(), OnSeek(seconds), OnShuffle(on), OnRepeat("Off" | "All" | "One"), OnLike(on).
+-- OnNext(), OnSeek(seconds), OnShuffle(on), OnRepeat("Off" | "All" | "One"), OnLike(on), Actions = { { Icon,
+-- Tooltip, Side ("Left": before shuffle, else after the toggles), Callback(button), Active() -> bool (accent while
+-- true), Visible() -> bool } }. Play stays in the middle whatever each side holds.
 -- Set(state) merges any of Image, Title, Subtitle, Source, Duration, Position, Playing, Shuffle, Repeat, Liked, Lyric,
--- NextLyric; SetPosition(seconds) and SetLevel(0..1) are cheap enough for every frame; SetLyric(line, next)
+-- NextLyric, HasLyrics (the lyric block stays while true, dots between lines); SetPosition(seconds) and
+-- SetLevel(0..1) are cheap enough for every frame; SetLyric(line, next) slides the new line in; Refresh() repaints
+-- the action buttons
 local Media = Base.Class("Media")
 
 local BARS = 18
 local REPEAT_NEXT = { Off = "All", All = "One", One = "Off" }
+local LYRIC_H, NEXT_H = 32, 14                     -- the lyric block: two rows for the line, one for the next
+local GAP = "• • •"                                -- a pause between lyric lines
 
 function Media.new(container, def)
     local self = setmetatable({}, Media)
@@ -10344,6 +10579,10 @@ end
 function Media:SetLyric(line, nextLine)
     self.Value.Lyric, self.Value.NextLyric = line, nextLine
     self.Changed:Fire("Lyric")
+end
+
+function Media:Refresh()
+    self.Changed:Fire("State")
 end
 
 local function clock(seconds)
@@ -10392,9 +10631,15 @@ function Media:Render(parent, maid)
         end
     end
 
-    -- ── lyrics ──
-    local lyric = Util.Label({ TextSize = 12, Weight = Enum.FontWeight.Medium, TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Center, Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, LayoutOrder = 2, Parent = frame })
-    local nextLyric = Util.Label({ TextSize = 11, Color = "TextMuted", TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Center, Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, LayoutOrder = 3, Parent = frame })
+    -- ── lyrics: a block of fixed height so the seek bar never moves; a long line shrinks to fit two rows ──
+    local lyricBox = Util.New("Frame", { BackgroundTransparency = 1, ClipsDescendants = true, Visible = false, Size = UDim2.new(1, 0, 0, LYRIC_H + NEXT_H + 2), LayoutOrder = 2, Parent = frame })
+    local function lineLabel()
+        local label = Util.Label({ TextSize = 13, Weight = Enum.FontWeight.SemiBold, TextScaled = true, TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Center, TextTransparency = 1, Size = UDim2.new(1, 0, 0, LYRIC_H), Parent = lyricBox })
+        Util.New("UITextSizeConstraint", { MaxTextSize = 13, MinTextSize = 9, Parent = label })
+        return label
+    end
+    local lineLabels, front = { lineLabel(), lineLabel() }, 1   -- the line on screen and the one sliding out
+    local nextLyric = Util.Label({ TextSize = 11, Color = "TextMuted", TextTruncate = Enum.TextTruncate.AtEnd, TextXAlignment = Enum.TextXAlignment.Center, Position = UDim2.fromOffset(0, LYRIC_H + 2), Size = UDim2.new(1, 0, 0, NEXT_H), Parent = lyricBox })
 
     -- ── seek bar ──
     local seek = Util.New("Frame", { BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 14), LayoutOrder = 4, Parent = frame })
@@ -10414,13 +10659,29 @@ function Media:Render(parent, maid)
     local knob = Util.New("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0, 0.5), Size = UDim2.fromOffset(10, 10), Visible = false, Theme = { BackgroundColor3 = "Text" }, Parent = track })
     Util.Corner(UDim.new(1, 0), knob)
 
-    -- ── controls ──
+    -- ── controls: play in the middle, the other buttons in a group on each side of it ──
     local controls = Util.New("Frame", { BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 32), LayoutOrder = 5, Visible = def.Controls ~= false, Parent = frame })
-    Util.List(controls, 10, Enum.FillDirection.Horizontal, Enum.HorizontalAlignment.Center, Enum.VerticalAlignment.Center)
+    local function side(right)
+        local holder = Util.New("Frame", {
+            BackgroundTransparency = 1,
+            AnchorPoint = Vector2.new(right and 0 or 1, 0.5),
+            Position = UDim2.new(0.5, right and 26 or -26, 0.5, 0),
+            Size = UDim2.fromOffset(0, 32),
+            AutomaticSize = Enum.AutomaticSize.X,
+            Parent = controls,
+        })
+        Util.List(holder, 10, Enum.FillDirection.Horizontal, right and Enum.HorizontalAlignment.Left or Enum.HorizontalAlignment.Right, Enum.VerticalAlignment.Center)
+        return holder
+    end
+    local leftSide, rightSide = side(false), side(true)
     local toggles = {}
     for _, name in def.Toggles or { "Shuffle", "Repeat", "Like" } do toggles[name] = true end
+    local leftActions = 0
+    for _, action in def.Actions or {} do
+        if action.Side == "Left" then leftActions += 1 end
+    end
 
-    local function iconButton(icon, order, size, tip, activeFn)
+    local function iconButton(icon, order, size, tip, activeFn, parent)
         local hover = false
         local button = Util.New("ImageButton", {
             Size = UDim2.fromOffset(size, size),
@@ -10432,19 +10693,20 @@ function Media:Render(parent, maid)
                     return hover and t.Text or t.TextDim
                 end,
             },
-            Parent = controls,
+            Parent = parent or rightSide,
         })
         Util.Hover(button, function(on) hover = on; Theme.Refresh(button, 0.1) end)
         if tip then maid:Give(Tooltip.Attach(button, tip)) end
         return button
     end
     local state = self.Value
-    local shuffle = toggles.Shuffle and iconButton("shuffle", 1, 16, "Shuffle", function() return state.Shuffle end)
-    local prev = iconButton("skip-back", 2, 18, "Previous")
+    local shuffle = toggles.Shuffle and iconButton("shuffle", leftActions + 1, 16, "Shuffle", function() return state.Shuffle end, leftSide)
+    local prev = iconButton("skip-back", leftActions + 2, 18, "Previous", nil, leftSide)
     local playHover = false
     local play = Util.New("ImageButton", {
+        AnchorPoint = Vector2.new(0.5, 0.5),
+        Position = UDim2.fromScale(0.5, 0.5),
         Size = UDim2.fromOffset(32, 32),
-        LayoutOrder = 3,
         BackgroundTransparency = 0,
         Theme = { BackgroundColor3 = function(t) return playHover and t.AccentAlt or t.Accent end },
         Parent = controls,
@@ -10452,9 +10714,20 @@ function Media:Render(parent, maid)
     Util.Corner(UDim.new(1, 0), play)
     local playGlyph = Util.New("ImageLabel", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(15, 15), Theme = { ImageColor3 = "OnAccent" }, Parent = play })
     Util.Hover(play, function(on) playHover = on; Theme.Refresh(play, 0.1) end)
-    local nextButton = iconButton("skip-forward", 4, 18, "Next")
-    local repeatButton = toggles.Repeat and iconButton("repeat", 5, 16, function() return "Repeat: " .. tostring(state.Repeat) end, function() return state.Repeat ~= "Off" end)
-    local like = toggles.Like and iconButton("heart", 6, 16, function() return state.Liked and "Liked" or "Like" end, function() return state.Liked end)
+    local nextButton = iconButton("skip-forward", 1, 18, "Next")
+    local repeatButton = toggles.Repeat and iconButton("repeat", 2, 16, function() return "Repeat: " .. tostring(state.Repeat) end, function() return state.Repeat ~= "Off" end)
+    local like = toggles.Like and iconButton("heart", 3, 16, function() return state.Liked and "Liked" or "Like" end, function() return state.Liked end)
+    local actions, leftAt = {}, 0
+    for i, action in def.Actions or {} do
+        local left = action.Side == "Left"
+        if left then leftAt += 1 end
+        local button = iconButton(action.Icon, left and leftAt or 3 + i, 16, action.Tooltip,
+            function() return action.Active ~= nil and action.Active() == true end, left and leftSide or rightSide)
+        button.MouseButton1Click:Connect(function()
+            if not self.Locked then Util.Safe(action.Callback, button) end
+        end)
+        actions[#actions + 1] = { Action = action, Button = button }
+    end
 
     -- ── paint ──
     local dragging, dragFraction = false, 0
@@ -10466,10 +10739,38 @@ function Media:Render(parent, maid)
         leftTime.Text = clock(dragging and dragFraction * duration or state.Position)
         rightTime.Text = duration > 0 and clock(duration) or "--:--"
     end
-    local function paintLyric()
-        local show = def.Lyrics ~= false and state.Lyric ~= nil and state.Lyric ~= ""
-        lyric.Visible, nextLyric.Visible = show, show and state.NextLyric ~= nil and state.NextLyric ~= ""
-        lyric.Text, nextLyric.Text = show and state.Lyric or "", show and (state.NextLyric or "") or ""
+    -- a new line slides in from below while the last one slides out on top; a gap between lines shows dots
+    local shownLine = nil
+    local function paintLyric(animate)
+        local line = state.Lyric ~= nil and state.Lyric ~= "" and state.Lyric or nil
+        local on = def.Lyrics ~= false and (state.HasLyrics == true or line ~= nil)
+        lyricBox.Visible = on
+        if not on then
+            shownLine = nil
+            return
+        end
+        local text = line or GAP
+        local nextText = state.NextLyric or ""
+        if nextLyric.Text ~= nextText then
+            nextLyric.Text = nextText
+            if animate then
+                nextLyric.TextTransparency = 1
+                Util.Tween(nextLyric, 0.35, { TextTransparency = 0 })
+            end
+        end
+        if text == shownLine then return end
+        shownLine = text
+        local old, new = lineLabels[front], lineLabels[3 - front]
+        front = 3 - front
+        new.Text = text
+        if animate then
+            new.Position, new.TextTransparency = UDim2.fromOffset(0, 12), 1
+            Util.Tween(new, 0.3, { Position = UDim2.fromOffset(0, 0), TextTransparency = 0 })
+            Util.Tween(old, 0.25, { Position = UDim2.fromOffset(0, -12), TextTransparency = 1 })
+        else
+            new.Position, new.TextTransparency = UDim2.fromOffset(0, 0), 0
+            old.TextTransparency = 1
+        end
     end
     local function paint()
         local playing = state.Title ~= nil and state.Title ~= ""
@@ -10482,6 +10783,10 @@ function Media:Render(parent, maid)
         if repeatButton then repeatButton.Image = Util.IconId(state.Repeat == "One" and "repeat-1" or "repeat") or "" end
         for _, b in { shuffle, repeatButton, like } do
             if b then Theme.Refresh(b, 0.1) end
+        end
+        for _, a in actions do
+            a.Button.Visible = not a.Action.Visible or a.Action.Visible() ~= false
+            Theme.Refresh(a.Button, 0.1)
         end
         paintPosition()
         paintLyric()
@@ -10547,7 +10852,7 @@ function Media:Render(parent, maid)
         elseif what == "Position" then
             paintPosition()
         elseif what == "Lyric" then
-            paintLyric()
+            paintLyric(true)
         else
             paint()
         end
@@ -11261,10 +11566,13 @@ local Widgets = import("Components/Widgets")
 local Binding = import("Core/Binding")
 local Input = import("Elements/Input")
 local ColorPicker = import("Elements/ColorPicker")
+local Util = import("Core/Util")
+local Tooltip = import("Components/Tooltip")
 
 -- def: Title, Description, Default, Style ("Switch" | "Checkbox"), Keybind (true | key | { Key, Mode }),
 --      Field (a value box in the same row, set while off too: Input options plus Width),
 --      Color (a colour swatch in the same row: ColorPicker options with their own Flag), Listed,
+--      Action = { Title, Icon, Tooltip, Callback(toggle) } (a button in the same row, before the switch),
 --      Notify (a notification on every on / off, replaced while it shows), Callback(value)
 local Toggle = Base.Class("Toggle")
 
@@ -11349,11 +11657,42 @@ function Toggle:Render(parent, maid)
         self.Field:RenderInline(row.Right, maid, { Width = self.Def.Field.Width, LayoutOrder = 0 })
     end
     if self.Color then self.Color:RenderInline(row.Right, maid, { LayoutOrder = 1 }) end
+    local action = self.Def.Action
+    if action then
+        -- an icon, a title or both; a press never flips the switch
+        local button = Row.Field(row.Right, {
+            Button = true,
+            Size = UDim2.fromOffset(action.Title and 0 or 22, 22),
+            AutomaticSize = action.Title and Enum.AutomaticSize.X or nil,
+            LayoutOrder = 2,
+            Radius = 5,
+        })
+        Util.Padding(button, 0, action.Title and 8 or 0, 0, action.Title and 8 or 0)
+        Util.List(button, 5, Enum.FillDirection.Horizontal, Enum.HorizontalAlignment.Center, Enum.VerticalAlignment.Center)
+        if action.Icon then
+            Util.Icon(action.Icon, { Size = UDim2.fromOffset(12, 12), Color = "TextDim", LayoutOrder = 1, Parent = button })
+        end
+        if action.Title then
+            Util.Label({
+                Text = action.Title,
+                TextSize = 11,
+                Weight = Enum.FontWeight.Medium,
+                Size = UDim2.fromScale(0, 1),
+                AutomaticSize = Enum.AutomaticSize.X,
+                LayoutOrder = 2,
+                Parent = button,
+            })
+        end
+        if action.Tooltip then maid:Give(Tooltip.Attach(button, action.Tooltip)) end
+        button.MouseButton1Click:Connect(function()
+            if not self.Locked then Util.Safe(action.Callback, self) end
+        end)
+    end
     if self.Binding then
-        local _, connection = Widgets.KeyPill(row.Right, self.Binding, { LayoutOrder = 2 })
+        local _, connection = Widgets.KeyPill(row.Right, self.Binding, { LayoutOrder = 3 })
         maid:Give(connection)
     end
-    local _, paint = (self.Style == "Checkbox" and Widgets.Checkbox or Widgets.Switch)(row.Right, { LayoutOrder = 3 })
+    local _, paint = (self.Style == "Checkbox" and Widgets.Checkbox or Widgets.Switch)(row.Right, { LayoutOrder = 4 })
     paint(self.Value, false)
     maid:Give(self.Changed:Connect(function(value) paint(value, true) end))
     row.Button.MouseButton1Click:Connect(function()
@@ -11601,5 +11940,5 @@ return Library
 end
 
 local Library = import("init")
-Library.Version = "1.12.0"
+Library.Version = "1.13.0"
 return Library

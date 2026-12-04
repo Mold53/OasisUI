@@ -5,10 +5,13 @@ local Widgets = import("Components/Widgets")
 local Binding = import("Core/Binding")
 local Input = import("Elements/Input")
 local ColorPicker = import("Elements/ColorPicker")
+local Util = import("Core/Util")
+local Tooltip = import("Components/Tooltip")
 
 -- def: Title, Description, Default, Style ("Switch" | "Checkbox"), Keybind (true | key | { Key, Mode }),
 --      Field (a value box in the same row, set while off too: Input options plus Width),
 --      Color (a colour swatch in the same row: ColorPicker options with their own Flag), Listed,
+--      Action = { Title, Icon, Tooltip, Callback(toggle) } (a button in the same row, before the switch),
 --      Notify (a notification on every on / off, replaced while it shows), Callback(value)
 local Toggle = Base.Class("Toggle")
 
@@ -93,11 +96,42 @@ function Toggle:Render(parent, maid)
         self.Field:RenderInline(row.Right, maid, { Width = self.Def.Field.Width, LayoutOrder = 0 })
     end
     if self.Color then self.Color:RenderInline(row.Right, maid, { LayoutOrder = 1 }) end
+    local action = self.Def.Action
+    if action then
+        -- an icon, a title or both; a press never flips the switch
+        local button = Row.Field(row.Right, {
+            Button = true,
+            Size = UDim2.fromOffset(action.Title and 0 or 22, 22),
+            AutomaticSize = action.Title and Enum.AutomaticSize.X or nil,
+            LayoutOrder = 2,
+            Radius = 5,
+        })
+        Util.Padding(button, 0, action.Title and 8 or 0, 0, action.Title and 8 or 0)
+        Util.List(button, 5, Enum.FillDirection.Horizontal, Enum.HorizontalAlignment.Center, Enum.VerticalAlignment.Center)
+        if action.Icon then
+            Util.Icon(action.Icon, { Size = UDim2.fromOffset(12, 12), Color = "TextDim", LayoutOrder = 1, Parent = button })
+        end
+        if action.Title then
+            Util.Label({
+                Text = action.Title,
+                TextSize = 11,
+                Weight = Enum.FontWeight.Medium,
+                Size = UDim2.fromScale(0, 1),
+                AutomaticSize = Enum.AutomaticSize.X,
+                LayoutOrder = 2,
+                Parent = button,
+            })
+        end
+        if action.Tooltip then maid:Give(Tooltip.Attach(button, action.Tooltip)) end
+        button.MouseButton1Click:Connect(function()
+            if not self.Locked then Util.Safe(action.Callback, self) end
+        end)
+    end
     if self.Binding then
-        local _, connection = Widgets.KeyPill(row.Right, self.Binding, { LayoutOrder = 2 })
+        local _, connection = Widgets.KeyPill(row.Right, self.Binding, { LayoutOrder = 3 })
         maid:Give(connection)
     end
-    local _, paint = (self.Style == "Checkbox" and Widgets.Checkbox or Widgets.Switch)(row.Right, { LayoutOrder = 3 })
+    local _, paint = (self.Style == "Checkbox" and Widgets.Checkbox or Widgets.Switch)(row.Right, { LayoutOrder = 4 })
     paint(self.Value, false)
     maid:Give(self.Changed:Connect(function(value) paint(value, true) end))
     row.Button.MouseButton1Click:Connect(function()

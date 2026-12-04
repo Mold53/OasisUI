@@ -97,6 +97,7 @@ return {
     ["history"]                = "rbxassetid://123980022019922",
     ["hourglass"]              = "rbxassetid://86160434939203",
     ["house"]                  = "rbxassetid://98755624629571",
+    ["id-card"]                = "rbxassetid://75354294622640",
     ["image"]                  = "rbxassetid://112751259236831",
     ["info"]                   = "rbxassetid://124560466474914",
     ["key"]                    = "rbxassetid://96510194465420",
