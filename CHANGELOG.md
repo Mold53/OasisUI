@@ -4,6 +4,13 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.14.0] - 2026-12-08
+
+### Added
+
+- `Dialog({ Toggles = { { Title, Default, Callback(on, dialog) }, … } })`: switch rows under the fields and the pick
+  list; a click anywhere on a row flips it. `dialog:GetToggle(i)` / `SetToggle(i, on)` (no `Callback` then).
+
 ## [1.13.0] - 2026-12-04
 
 ### Added

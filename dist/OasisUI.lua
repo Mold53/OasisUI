@@ -1,4 +1,4 @@
--- OasisUI v1.13.0 | MIT License | https://github.com/Mold53/OasisUI
+-- OasisUI v1.14.0 | MIT License | https://github.com/Mold53/OasisUI
 -- generated from src/ by build/bundle.mjs, do not edit
 local __modules, __cache = {}, {}
 local function import(name)
@@ -830,6 +830,7 @@ local Util = import("Core/Util")
 local Theme = import("Core/Theme")
 local Maid = import("Core/Maid")
 local TextArea = import("Components/TextArea")
+local Widgets = import("Components/Widgets")
 
 -- modal over a window; a button callback returning false keeps the dialog open
 local Dialog = {}
@@ -845,8 +846,10 @@ local STYLES = {
 --          Inputs = { { Title, Placeholder, Default, MaxLength, ReadOnly, Changed(text, dialog) }, ... } (one-line fields;
 --                   an entry that is a list of fields puts them side by side, numbered left to right),
 --          Options = { Title, Values, Default, MaxVisible, Empty, Callback(value, dialog) } (a pick list, one or none),
+--          Toggles = { { Title, Default, Callback(on, dialog) }, ... } (switch rows),
 --          Buttons = { { Title, Style, Callback(text, dialog) } }: text is the first field's;
---          dialog:GetValue(i) / SetValue(i, text), GetOption() / SetOption(value), SetError(text), Close()
+--          dialog:GetValue(i) / SetValue(i, text), GetOption() / SetOption(value), GetToggle(i) / SetToggle(i, on),
+--          SetError(text), Close()
 function Dialog.Open(root, options)
     local maid = Maid.new()
     local handle = {}
@@ -1143,6 +1146,55 @@ function Dialog.Open(root, options)
         end
     end
 
+    -- Toggles: one switch row each, a click anywhere on the row flips it
+    local switches = {}                          -- { On, Paint } per toggle, in order
+    if options.Toggles and #options.Toggles > 0 then
+        local block = Util.New("Frame", {
+            BackgroundTransparency = 1,
+            Size = UDim2.new(1, 0, 0, 0),
+            AutomaticSize = Enum.AutomaticSize.Y,
+            LayoutOrder = 5,
+            ZIndex = 82,
+            Parent = card,
+        })
+        Util.List(block, 6)
+        for index, spec in options.Toggles do
+            local entry = { On = spec.Default == true, Hover = false }
+            local button = Util.New("TextButton", {
+                Size = UDim2.new(1, 0, 0, 30),
+                LayoutOrder = index,
+                ZIndex = 82,
+                Theme = { BackgroundColor3 = function(t) return entry.Hover and t.ElevatedHover or t.Surface end },
+                Parent = block,
+            })
+            Util.Corner("ElementRadius", button)
+            Util.Stroke(button)
+            Util.Label({
+                Text = spec.Title or "",
+                TextSize = 12,
+                Weight = Enum.FontWeight.Medium,
+                TextTruncate = Enum.TextTruncate.AtEnd,
+                Size = UDim2.new(1, -60, 1, 0),
+                Position = UDim2.fromOffset(10, 0),
+                ZIndex = 83,
+                Parent = button,
+            })
+            local track, paint = Widgets.Switch(button, { Position = UDim2.new(1, -10, 0.5, 0) })
+            track.ZIndex = 83
+            for _, child in track:GetChildren() do
+                if child:IsA("GuiObject") then child.ZIndex = 84 end
+            end
+            paint(entry.On, false)
+            entry.Paint = paint
+            Util.Hover(button, function(on) entry.Hover = on; Theme.Refresh(button, 0.1) end)
+            button.MouseButton1Click:Connect(function()
+                handle:SetToggle(index, not entry.On)
+                if spec.Callback then Util.Safe(spec.Callback, entry.On, handle) end
+            end)
+            switches[index] = entry
+        end
+    end
+
     -- the text of input i (1 = the first), set without its Changed callback
     function handle:GetValue(index)
         local b = boxes[index or 1]
@@ -1164,18 +1216,31 @@ function Dialog.Open(root, options)
         for _, entry in rows do entry.Paint() end
     end
 
+    -- toggle i's state (1 = the first); SetToggle runs no callback
+    function handle:GetToggle(index)
+        local entry = switches[index or 1]
+        return entry ~= nil and entry.On
+    end
+
+    function handle:SetToggle(index, on)
+        local entry = switches[index or 1]
+        if not entry or entry.On == (on == true) then return end
+        entry.On = on == true
+        entry.Paint(entry.On, true)
+    end
+
     local errorLabel = Util.Label({
         Text = "",
         TextSize = 11,
         Color = "Danger",
         Visible = false,
         Size = UDim2.new(1, 0, 0, 14),
-        LayoutOrder = 5,
+        LayoutOrder = 6,
         ZIndex = 82,
         Parent = card,
     })
 
-    local row = Util.New("Frame", { BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 30), LayoutOrder = 6, ZIndex = 82, Parent = card })
+    local row = Util.New("Frame", { BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 30), LayoutOrder = 7, ZIndex = 82, Parent = card })
     Util.List(row, 8, Enum.FillDirection.Horizontal, Enum.HorizontalAlignment.Right)
 
     function handle:Close()
@@ -11940,5 +12005,5 @@ return Library
 end
 
 local Library = import("init")
-Library.Version = "1.13.0"
+Library.Version = "1.14.0"
 return Library
