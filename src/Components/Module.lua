@@ -313,6 +313,7 @@ function Module:Render(parent, maid, view)
         Parent = left,
     })
     Util.New("UISizeConstraint", { MaxSize = Vector2.new(view.Source and 140 or 190, 18), Parent = title })
+    Util.FitWidth(title)
     if view.Source then
         local tag = Util.New("Frame", {
             AutomaticSize = Enum.AutomaticSize.X,

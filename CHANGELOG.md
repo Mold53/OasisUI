@@ -4,6 +4,14 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.14.1] - 2026-12-10
+
+### Fixed
+
+- Card titles, row titles and Label values were sometimes cut short ("Target…") with room to spare: a width
+  measured by `AutomaticSize` before the font face had loaded could keep the fallback font's width. They now take
+  their width from the font itself and measure again when their text, font or size changes.
+
 ## [1.14.0] - 2026-12-08
 
 ### Added

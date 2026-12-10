@@ -72,6 +72,7 @@ function Label:Render(parent, maid)
     })
     -- the value takes what the title leaves on its line (at least 40 %), a longer one ends in "…"
     local limit = Util.New("UISizeConstraint", { Parent = value })
+    Util.FitWidth(value)
 
     -- the title's one-line width in offset units, measured once per text and font
     local measured, titleWidth = nil, 0

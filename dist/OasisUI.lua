@@ -1,4 +1,4 @@
--- OasisUI v1.14.0 | MIT License | https://github.com/Mold53/OasisUI
+-- OasisUI v1.14.1 | MIT License | https://github.com/Mold53/OasisUI
 -- generated from src/ by build/bundle.mjs, do not edit
 local __modules, __cache = {}, {}
 local function import(name)
@@ -1835,6 +1835,7 @@ function Module:Render(parent, maid, view)
         Parent = left,
     })
     Util.New("UISizeConstraint", { MaxSize = Vector2.new(view.Source and 140 or 190, 18), Parent = title })
+    Util.FitWidth(title)
     if view.Source then
         local tag = Util.New("Frame", {
             AutomaticSize = Enum.AutomaticSize.X,
@@ -3644,6 +3645,7 @@ function Row.new(element, parent, maid, options)
         Parent = titleLine,
     })
     Util.New("UISizeConstraint", { MaxSize = Vector2.new(options.TitleMax or 220, math.huge), Parent = title })
+    Util.FitWidth(title)
     row.Title = title
     local queryLabels = element.Window._queryLabels
     queryLabels[title] = true
@@ -7361,6 +7363,40 @@ function Util.Label(props)
     return Util.New("TextLabel", props)
 end
 
+-- a one-line label as wide as its text, measured from the font itself: AutomaticSize measured before a font face
+-- loaded can keep the fallback font's width, which cut titles short with room to spare
+function Util.FitWidth(label)
+    local TextService = Services.TextService
+    local pending = 0
+    local function fit()
+        pending += 1
+        local mine, text = pending, label.Text
+        local width = 0
+        if text ~= "" then
+            local params = Instance.new("GetTextBoundsParams")
+            params.Text = text
+            params.Font = label.FontFace
+            params.Size = label.TextSize
+            params.Width = math.huge
+            params.RichText = label.RichText
+            -- yields until the face is loaded
+            local ok, bounds = pcall(TextService.GetTextBoundsAsync, TextService, params)
+            if not ok then return end
+            width = math.ceil(bounds.X)
+        end
+        if mine ~= pending then return end
+        local size = label.Size
+        label.AutomaticSize = Enum.AutomaticSize.None
+        label.Size = UDim2.new(0, width, size.Y.Scale, size.Y.Offset)
+    end
+    local function queue() task.spawn(fit) end
+    label:GetPropertyChangedSignal("Text"):Connect(queue)
+    label:GetPropertyChangedSignal("FontFace"):Connect(queue)
+    label:GetPropertyChangedSignal("TextSize"):Connect(queue)
+    queue()
+    return label
+end
+
 Util.Icons = Icons
 
 function Util.IconId(icon)
@@ -10052,6 +10088,7 @@ function Label:Render(parent, maid)
     })
     -- the value takes what the title leaves on its line (at least 40 %), a longer one ends in "…"
     local limit = Util.New("UISizeConstraint", { Parent = value })
+    Util.FitWidth(value)
 
     -- the title's one-line width in offset units, measured once per text and font
     local measured, titleWidth = nil, 0
@@ -12005,5 +12042,5 @@ return Library
 end
 
 local Library = import("init")
-Library.Version = "1.14.0"
+Library.Version = "1.14.1"
 return Library
