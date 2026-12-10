@@ -81,6 +81,7 @@ function Row.new(element, parent, maid, options)
         Parent = titleLine,
     })
     Util.New("UISizeConstraint", { MaxSize = Vector2.new(options.TitleMax or 220, math.huge), Parent = title })
+    Util.FitWidth(title)
     row.Title = title
     local queryLabels = element.Window._queryLabels
     queryLabels[title] = true
