@@ -231,7 +231,7 @@ break the menu; one that does not yield has finished before the library goes on.
 | `Paragraph` | `Title`, `Content` (rich text), `Icon` | `SetContent(text)` |
 | `ProgressBar` | `Value`, `Max`, `Suffix`, `Format(v, max)`, `Color` | `SetMax` |
 | `Log` | `Height` (default 140), `MaxLines`, `Monospace`, `Timestamps`, `AutoScroll` | `Add(text, colorToken?)`, `Clear()`, `Set(lines)` |
-| `List` | `Items = { { Id, Title, Subtitle, Image, Icon, Value } }`, `Height` (fixed; default grows up to `MaxHeight`, 240), `Empty`, `Selected`, `Actions = { { Icon, Title, Tooltip, Callback(item), Active(item), Visible(item) } }` (row buttons), `Expand = true` (a click opens the row and its actions show below it as labelled buttons, one row open at a time), `Callback(item)` on a row click | `SetItems(items)`, `Select(id, silent?)`, `Find(id)`, `Refresh()` (repaints the row buttons) |
+| `List` | `Items = { { Id, Title, Subtitle, Image, Icon, Value } }`, `Height` (fixed; default grows up to `MaxHeight`, 240), `Empty`, `Selected`, `Actions = { { Icon, Title, Tooltip, Callback(item), Active(item), Visible(item) } }` (row buttons), `Expand = true` (a click opens the row and its actions show below it as labelled buttons, one row open at a time), `Reorder(items)` (rows are numbered and dragged into another order: mouse anywhere on the row, touch on its grip; called after a drop that changed it), `Callback(item)` on a row click | `SetItems(items)`, `Select(id, silent?)`, `Find(id)`, `Refresh()` (repaints the row buttons) |
 | `Chat` | `Height` (default 260), `Placeholder`, `Empty`, `MaxMessages` (default 100), `Callback(text)` on send, `OnStop()` | `Add(role, text) -> message` (`"user"`, `"assistant"`, `"note"`; `message:Set(text)`, `message:Remove()`), `Clear()`, `SetBusy(busy, status?)`, `Messages()` |
 | `Media` | `Toggles` (default `{ "Shuffle", "Repeat", "Like" }`), `Visualizer`, `Lyrics`, `Controls` (all default on), `Empty`, `OnPlay(playing)`, `OnPrevious()`, `OnNext()`, `OnSeek(seconds)`, `OnShuffle(on)`, `OnRepeat("Off" | "All" | "One")`, `OnLike(on)`, `Actions = { { Icon, Tooltip, Side, Callback(button), Active(), Visible() } }` (extra buttons; `Side = "Left"` puts one before shuffle, else after the toggles; play stays centred) | `Set(state)` (`Image`, `Title`, `Subtitle`, `Source`, `Duration`, `Position`, `Playing`, `Shuffle`, `Repeat`, `Liked`, `Lyric`, `NextLyric`, `HasLyrics`), `SetPosition(seconds)`, `SetLevel(0-1)`, `SetLyric(line, next)` (the new line slides in), `Refresh()` (repaints the action buttons) |
 | `Divider` | `Text` | |
@@ -256,6 +256,7 @@ local Panel = Window:Panel({
     Scale = 1,                            -- 1 = 100 %; Hud panels use it alone, others on top of the window scale
     Transparency = nil,                   -- 0-1 background, nil = from the theme
     OnClose = nil,                        -- the user closed it with its x
+    Remember = true,                      -- false = opens next to the window every time, a dragged position is not kept
 })
 Panel:Toggle({ Title = "Option" })
 Panel:Show(); Panel:Hide(); Panel:ToggleVisible(); Panel:SetCollapsed(true); Panel:SetTitle("…"); Panel:Destroy()
