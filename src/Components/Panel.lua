@@ -11,7 +11,8 @@ local Tooltip = import("Components/Tooltip")
 -- small floating window that holds elements; Hud panels stay visible while the menu is hidden
 -- def: Title, Icon, Id, Size (Vector2 | UDim2), Position (UDim2), Closable, Collapsible, Resizable, Hud, Visible,
 --      AutoSize (height follows the content, no scrolling; default on for Hud panels), Scale (1 = 100 %),
---      Transparency (0-1, default from the theme), OnClose() (the user closed it)
+--      Transparency (0-1, default from the theme), OnClose() (the user closed it),
+--      Remember (default true; false = the dragged position is not kept, it opens next to the window every time)
 local Panel = {}
 Panel.__index = Panel
 Container.Apply(Panel)
@@ -55,21 +56,13 @@ function Panel.new(window, def)
     self.UIScale = Util.New("UIScale", { Parent = frame })
     self:_applyScale()
 
-    local saved = window.Interface.Panels[self.Id]
+    local saved = def.Remember ~= false and window.Interface.Panels[self.Id]
     if type(saved) == "table" then
         frame.Position = UDim2.fromOffset(saved[1], saved[2])
     elseif def.Position then
         frame.Position = def.Position
     else
-        -- next to the window: right side if it fits, else left, always on screen
-        local root, bounds = window.Root, Layer.Bounds()
-        local scale = self.UIScale.Scale
-        local width, height = size.X.Offset * scale, size.Y.Offset * scale
-        local x = root.AbsolutePosition.X + root.AbsoluteSize.X + 12
-        if x + width > bounds.X - 8 then x = root.AbsolutePosition.X - width - 12 end
-        x = math.clamp(x, 8, math.max(8, bounds.X - width - 8))
-        local y = math.clamp(root.AbsolutePosition.Y, 8, math.max(8, bounds.Y - height - 8))
-        frame.Position = UDim2.fromOffset(x, y)
+        self:_place()
     end
 
     local head = Util.New("Frame", { Name = "Head", BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, HEAD), Parent = frame })
@@ -146,7 +139,10 @@ function Panel.new(window, def)
             local content = layout.AbsoluteContentSize.Y / math.max(Util.ScaleOf(body), 0.01)
             local height = HEAD + 1 + 10 + 12 + math.ceil(content)
             self.Size = UDim2.new(self.Size.X, UDim.new(0, height))
-            if not self.Collapsed then frame.Size = self.Size end
+            if self.Collapsed then return end
+            frame.Size = self.Size
+            -- a panel that forgets its position stays on screen with its new height, once dragged where it was put
+            if def.Remember == false and not def.Position then self:_place(self._dragged) end
         end
         self.Maid:Give(layout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(fit))
         self._fit = fit
@@ -170,6 +166,8 @@ function Panel.new(window, def)
         Enabled = function() return not Util.Contains(actions, Util.Pointer()) end,
         OnEnd = function(moved)
             if not moved then return end
+            self._dragged = true
+            if def.Remember == false then return end
             window.Interface.Panels[self.Id] = { math.floor(frame.AbsolutePosition.X), math.floor(frame.AbsolutePosition.Y) }
             frame.Position = UDim2.fromOffset(frame.AbsolutePosition.X, frame.AbsolutePosition.Y)
             window:SaveState()
@@ -196,6 +194,20 @@ function Panel.new(window, def)
     return self
 end
 
+-- next to the window, level with its top: on the right if it fits, else on the left, else on the roomier side;
+-- always on screen; keep = only moved as far as the screen needs
+function Panel:_place(keep)
+    local root, bounds, scale = self.Window.Root, Layer.Bounds(), self.UIScale.Scale
+    local width, height = self.Size.X.Offset * scale, self.Size.Y.Offset * scale
+    local left, right = root.AbsolutePosition.X - 12, root.AbsolutePosition.X + root.AbsoluteSize.X + 12
+    local onRight = right + width <= bounds.X - 8 or (left - width < 8 and bounds.X - right >= left)
+    local x, y = onRight and right or left - width, root.AbsolutePosition.Y
+    if keep then x, y = self.Frame.AbsolutePosition.X, self.Frame.AbsolutePosition.Y end
+    x = math.clamp(x, 8, math.max(8, bounds.X - width - 8))
+    y = math.clamp(y, 8, math.max(8, bounds.Y - height - 8))
+    self.Frame.Position = UDim2.fromOffset(x, y)
+end
+
 function Panel:_add(kind, a, b)
     return Container._add(self, kind, a, b)
 end
@@ -209,6 +221,10 @@ function Panel:_shown()
 end
 
 function Panel:SetVisible(visible)
+    if visible and not self.Visible and self.Def.Remember == false and not self.Def.Position then
+        self._dragged = false
+        self:_place()
+    end
     self.Visible = visible and true or false
     self.Frame.Visible = self:_shown()
 end

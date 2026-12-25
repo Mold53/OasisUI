@@ -2,6 +2,9 @@ local import = ...
 local Base = import("Elements/Base")
 local Util = import("Core/Util")
 local Theme = import("Core/Theme")
+local Services = import("Core/Services")
+local Drag = import("Core/Drag")
+local Layer = import("Components/Layer")
 local Tooltip = import("Components/Tooltip")
 
 -- rows with an optional picture, a title, a subtitle and a value on the right; a click selects a row, row buttons
@@ -9,11 +12,14 @@ local Tooltip = import("Components/Tooltip")
 -- default: grows up to MaxHeight, 240), Empty (text while there are no rows), Selected (an Id),
 -- Actions = { { Icon, Title, Tooltip, Callback(item), Active(item) -> bool (accent while true), Visible(item) -> bool } },
 -- Callback(item) when a row is clicked. Expand = true: a click opens the row (one at a time) and its actions show
--- below it as labelled buttons (Title, else Tooltip); a second click closes it. SetItems(items), Select(id, silent?),
--- Refresh() repaints the row buttons
+-- below it as labelled buttons (Title, else Tooltip); a second click closes it. Reorder(items): the rows are numbered
+-- and dragged into another order (mouse: anywhere on the row, touch: its grip), called after a drop that changed it.
+-- SetItems(items), Select(id, silent?), Refresh() repaints the row buttons
 local List = Base.Class("List")
 
 local ROW, ROW_PICTURE, PICTURE, ACTION = 30, 42, 32, 24
+local GRIP = 44                 -- width of the grip and the number in front of a row that can be dragged
+local EDGE, SCROLL = 28, 900    -- a dragged row scrolls the list this close to its ends (px), at up to this speed (px/s)
 
 function List.new(container, def)
     local self = setmetatable({}, List)
@@ -109,12 +115,117 @@ function List:Render(parent, maid)
     })
 
     local rows = {}
+    local lifted                -- ends the running drag; true keeps the new order
     local function clearRows()
+        if lifted then lifted(false) end
         for _, row in rows do row.Frame:Destroy() end
         table.clear(rows)
     end
 
     local expand = self.Def.Expand == true
+    local reorder = self.Def.Reorder ~= nil
+
+    -- the rows in the order of Items
+    local function arrange()
+        local at = {}
+        for i, item in self.Items do at[item] = i end
+        table.sort(rows, function(a, b) return (at[a.Item] or 0) < (at[b.Item] or 0) end)
+        for i, row in rows do
+            row.Frame.LayoutOrder = i
+            if row.Number then row.Number.Text = tostring(i) end
+        end
+    end
+
+    -- drags a row: it follows the pointer above the list, a gap marks where it lands
+    local function lift(row, input)
+        if lifted or self.Locked then return end
+        local frame, start = row.Frame, Util.Pointer(input)
+        local last = start
+        local stop, step, gap, index, size, left, grab
+
+        local function follow()
+            local layer, scale = Layer.Root.AbsolutePosition, math.max(Util.ScaleOf(Layer.Root), 0.01)
+            local top = box.AbsolutePosition.Y
+            local y = math.clamp(last.Y - grab, top, math.max(top, top + box.AbsoluteSize.Y - frame.AbsoluteSize.Y))
+            frame.Position = UDim2.fromOffset((left - layer.X) / scale, (y - layer.Y) / scale)
+            return y
+        end
+
+        local function drop(keep)
+            lifted = nil
+            stop()
+            step:Disconnect()
+            gap:Destroy()
+            row.Lifted = false
+            frame.Parent, frame.Position, frame.Size, frame.ZIndex = box, UDim2.new(), size, 1
+            Theme.Refresh(frame)
+            if not keep or table.find(rows, row) == index then return arrange() end
+            local items = {}
+            for _, other in rows do
+                if other ~= row then table.insert(items, other.Item) end
+            end
+            table.insert(items, index, row.Item)
+            self.Items = items
+            self.StateChanged:Fire("Order")
+            Util.Safe(self.Def.Reorder, items)
+        end
+
+        -- once a frame, so the positions read here are laid out
+        local function place(dt)
+            if not Util.Shown(box) then return drop(false) end
+            local top, bottom = box.AbsolutePosition.Y + EDGE, box.AbsolutePosition.Y + box.AbsoluteSize.Y - EDGE
+            local over = math.min(last.Y - top, 0) + math.max(last.Y - bottom, 0)
+            if over ~= 0 then box.CanvasPosition += Vector2.new(0, math.clamp(over / EDGE, -1, 1) * SCROLL * dt) end
+            -- a neighbour gives way when the row covers half of it
+            local y, slot, to = follow(), 0, 1
+            for _, other in rows do
+                if other ~= row then
+                    slot += 1
+                    local middle = other.Frame.AbsolutePosition.Y + other.Frame.AbsoluteSize.Y / 2
+                    if middle < (slot < index and y or y + frame.AbsoluteSize.Y) then to = slot + 1 end
+                end
+            end
+            if to == index then return end
+            index, slot = to, 0
+            for _, other in rows do
+                if other ~= row then
+                    slot += 1
+                    other.Frame.LayoutOrder = slot * 2
+                    other.Number.Text = tostring(slot < index and slot or slot + 1)
+                end
+            end
+            gap.LayoutOrder = index * 2 - 1
+            row.Number.Text = tostring(index)
+        end
+
+        local function begin()
+            lifted, row.Lifted, row.Dragged = drop, true, true
+            index, size = table.find(rows, row), frame.Size
+            left, grab = frame.AbsolutePosition.X, start.Y - frame.AbsolutePosition.Y
+            local pixels = frame.AbsoluteSize
+            gap = Util.New("Frame", {
+                Name = "Gap",
+                Size = UDim2.new(1, 0, 0, pixels.Y / math.max(Util.ScaleOf(box), 0.01)),
+                LayoutOrder = frame.LayoutOrder,
+                Theme = { BackgroundColor3 = "Accent", BackgroundTransparency = function() return 0.88 end },
+                Parent = box,
+            })
+            Util.Corner(6, gap)
+            pixels /= math.max(Util.ScaleOf(Layer.Root), 0.01)
+            frame.Size, frame.ZIndex, frame.Parent = UDim2.fromOffset(pixels.X, pixels.Y), 50, Layer.Root
+            Theme.Refresh(frame)
+            step = Services.RunService.Heartbeat:Connect(place)
+        end
+
+        row.Dragged = false
+        stop = Drag.Follow(input, function(point, _, moved)
+            last = point
+            if not lifted and moved then begin() end
+            if lifted then follow() end
+        end, function()
+            if lifted then lifted(true) end
+        end, frame)
+    end
 
     local function paintRow(row)
         local selected = self.Value ~= nil and row.Item.Id == self.Value
@@ -200,7 +311,11 @@ function List:Render(parent, maid)
     local function addRow(item, index)
         local picture = item.Image ~= nil and item.Image ~= ""
         local height = picture and ROW_PICTURE or ROW
-        local row = { Item = item, Buttons = {}, Hover = false, Selected = false }
+        local row = { Item = item, Buttons = {}, Hover = false, Selected = false, Lifted = false }
+        local function color(t)
+            if row.Lifted then return t.Elevated end
+            return row.Selected and t.Accent or (row.Hover and t.SurfaceHover or t.Surface)
+        end
         -- an expandable row: the row on top, its actions below it, one rounded block
         local holder = expand and Util.New("Frame", {
             Name = "Row",
@@ -208,8 +323,9 @@ function List:Render(parent, maid)
             AutomaticSize = Enum.AutomaticSize.Y,
             LayoutOrder = index,
             Theme = {
-                BackgroundColor3 = function(t) return row.Selected and t.Accent or (row.Hover and t.SurfaceHover or t.Surface) end,
+                BackgroundColor3 = color,
                 BackgroundTransparency = function(t)
+                    if row.Lifted then return 0 end
                     if row.Selected then return 0.88 end
                     return row.Hover and t.SurfaceTransparency * 0.6 or 1
                 end,
@@ -225,8 +341,9 @@ function List:Render(parent, maid)
             Size = UDim2.new(1, 0, 0, height),
             LayoutOrder = holder and 1 or index,
             Theme = holder and { BackgroundTransparency = function() return 1 end } or {
-                BackgroundColor3 = function(t) return row.Selected and t.Accent or (row.Hover and t.SurfaceHover or t.Surface) end,
+                BackgroundColor3 = color,
                 BackgroundTransparency = function(t)
+                    if row.Lifted then return 0 end
                     if row.Selected then return 0.82 end
                     return row.Hover and t.SurfaceTransparency * 0.6 or 1
                 end,
@@ -237,10 +354,34 @@ function List:Render(parent, maid)
         Util.Corner(6, button)
         Util.Hover(button, function(on) row.Hover = on; Theme.Refresh(row.Frame, 0.12) end)
         local x = 8
+        if reorder then
+            Util.Icon("grip-vertical", { Size = UDim2.fromOffset(14, 14), Position = UDim2.new(0, 5, 0.5, -7), Color = "TextMuted", Parent = button })
+            row.Number = Util.Label({
+                Text = tostring(index),
+                TextSize = 11,
+                Color = "TextMuted",
+                TextXAlignment = Enum.TextXAlignment.Center,
+                Position = UDim2.fromOffset(20, 0),
+                Size = UDim2.new(0, GRIP - 22, 1, 0),
+                Parent = button,
+            })
+            x = GRIP
+            button.InputBegan:Connect(function(input)
+                if not Util.IsPress(input) then return end
+                local point = Util.Pointer(input)
+                -- a touch on the rest of the row scrolls the list
+                local touch = input.UserInputType == Enum.UserInputType.Touch
+                if touch and point.X > button.AbsolutePosition.X + GRIP * Util.ScaleOf(button) then return end
+                for _, b in row.Buttons do
+                    if Util.Shown(b.Button) and Util.Contains(b.Button, point) then return end
+                end
+                lift(row, input)
+            end)
+        end
         if picture then
             local image = Util.New("ImageLabel", {
                 Size = UDim2.fromOffset(PICTURE, PICTURE),
-                Position = UDim2.new(0, 5, 0.5, -PICTURE / 2),
+                Position = UDim2.new(0, x - 3, 0.5, -PICTURE / 2),
                 Image = item.Image,
                 ScaleType = Enum.ScaleType.Crop,
                 BackgroundTransparency = 0,
@@ -248,10 +389,10 @@ function List:Render(parent, maid)
                 Parent = button,
             })
             Util.Corner(5, image)
-            x = PICTURE + 13
+            x += PICTURE + 5
         elseif item.Icon then
-            Util.Icon(item.Icon, { Size = UDim2.fromOffset(14, 14), Position = UDim2.new(0, 9, 0.5, -7), Color = "TextDim", Parent = button })
-            x = 30
+            Util.Icon(item.Icon, { Size = UDim2.fromOffset(14, 14), Position = UDim2.new(0, x + 1, 0.5, -7), Color = "TextDim", Parent = button })
+            x += 22
         end
         -- row buttons and the value sit on the right, the text takes what is left
         local right = Util.New("Frame", {
@@ -336,7 +477,9 @@ function List:Render(parent, maid)
         task.defer(room)
         titleLabel.Name = "Title"
         button.MouseButton1Click:Connect(function()
-            if self.Locked then return end
+            if self.Locked or row.Dragged then return end
+            -- rows that are only there to be sorted do not select
+            if reorder and not expand and not self.Def.Callback then return end
             if expand and self.Value == item.Id then
                 self:Select(nil, true)
             else
@@ -358,6 +501,8 @@ function List:Render(parent, maid)
     maid:Give(self.StateChanged:Connect(function(what)
         if what == "Items" then
             build()
+        elseif what == "Order" then
+            arrange()
         elseif what == "Selected" or what == "Actions" then
             for _, row in rows do paintRow(row) end
         elseif what == "Visible" then

@@ -4,6 +4,16 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.15.0] - 2026-12-25
+
+### Added
+
+- `List({ Reorder = function(items) … end })`: the rows are numbered and dragged into another order, with the mouse
+  anywhere on the row, by touch on its grip. The list scrolls while a row is held near its ends. The callback gets
+  the items in their new order after a drop that changed it.
+- `Panel({ Remember = false })`: the panel does not keep the position it was dragged to; it opens next to the window
+  every time, on the side with room and always on screen.
+
 ## [1.14.1] - 2026-12-10
 
 ### Fixed

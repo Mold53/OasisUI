@@ -557,6 +557,22 @@ do
         },
     })
 
+    -- Reorder: rows are dragged into another order
+    list:List({
+        Title = "Priority",
+        Items = {
+            { Id = "a", Title = "First", Icon = "star" },
+            { Id = "b", Title = "Second", Icon = "heart" },
+            { Id = "c", Title = "Third", Icon = "flag" },
+            { Id = "d", Title = "Fourth", Icon = "gem" },
+        },
+        Reorder = function(items)
+            local names = {}
+            for i, item in items do names[i] = item.Title end
+            notify("Reordered", table.concat(names, ", "))
+        end,
+    })
+
     local chat = Content:Section({ Title = "Chat", Icon = "message-circle", Side = "Left" })
     local box
     box = chat:Chat({
