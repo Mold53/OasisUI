@@ -193,7 +193,7 @@ function Overlays:_entries()
     local list = {}
     for order, owner in window._binds do
         local binding = owner.Binding
-        if binding and binding.Key and owner.Visible ~= false then
+        if binding and binding.Key and binding.Listed and owner.Visible ~= false then
             local title, active = owner:BindInfo()
             table.insert(list, { Title = title, Binding = binding, Active = active or binding.Held, Order = order })
         end

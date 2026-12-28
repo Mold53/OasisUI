@@ -23,6 +23,8 @@ function Binding.new(options)
         Modes = options.Modes or { "Toggle", "Hold" },
         Changed = Signal.new(),
         Held = false,
+        Listed = true,                             -- shown in the keybind list; CanList: its owner is one the list knows
+        CanList = false,
         CanUnbind = capture.CanUnbind ~= false,
         CaptureOptions = {
             Blacklist = capture.Blacklist,
@@ -88,8 +90,14 @@ function Binding:SetMode(mode)
     self.Changed:Fire()
 end
 
+-- the user's choice: hidden from the keybind list or shown in it
+function Binding:SetListed(listed)
+    self.Listed = listed and true or false
+    self.Changed:Fire()
+end
+
 function Binding:Save()
-    return { Key = self.Key or false, Mode = self.Mode }
+    return { Key = self.Key or false, Mode = self.Mode, Hidden = not self.Listed or nil }
 end
 
 function Binding:Load(data)
@@ -97,6 +105,7 @@ function Binding:Load(data)
     local key = keyName(data.Key)
     if key or self.CanUnbind then self.Key = key end
     if data.Mode and table.find(self.Modes, data.Mode) then self.Mode = data.Mode end
+    self.Listed = data.Hidden ~= true
     self.Changed:Fire()
 end
 

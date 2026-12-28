@@ -4,6 +4,14 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- **Hide from list / Show in list** in a card's menu and in a key's menu (right-click, or hold on touch): keeps that bind
+  out of the keybind list, saved with the config. Binds with `Listed = false` never show and don't have the entry.
+  `binding:SetListed(on)` sets it from a script.
+
 ## [1.15.0] - 2026-12-25
 
 ### Added

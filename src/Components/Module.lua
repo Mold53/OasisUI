@@ -219,6 +219,7 @@ function Module:_menu(view, point)
     if self.Binding and Keybinds.Available() then
         table.insert(items, "-")
         table.insert(items, { Title = "Bind key", Icon = "keyboard", Hint = Util.KeyLabel(self.Binding.Key), Callback = function() self:_capture() end })
+        if self.Binding.CanList then table.insert(items, Widgets.ListItem(self.Binding)) end
         for _, mode in self.Binding.Modes do
             table.insert(items, { Title = mode, Checked = self.Binding.Mode == mode, Callback = function() self.Binding:SetMode(mode) end })
         end

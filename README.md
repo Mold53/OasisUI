@@ -74,8 +74,9 @@ Aimbot:Slider({ Title = "FOV", Min = 10, Max = 500, Default = 120, Suffix = " px
   or Always. **Combos** such as `LCtrl + L`: hold Ctrl, Shift or Alt (left or right) while binding and the
   next key completes the bind; let go and the modifier alone is the key. `ComboKeys` sets how many keys a
   bind may have (1 turns combos off), globally, per window and per bind. A press fires the most specific
-  match, so `LCtrl + L` does not also fire a plain `L`. `Listed = false` keeps a bind out of the keybind
-  list. Mouse buttons 2 and 3 and **controller buttons** work (`Pad A`, `L1`, `D-Up`, …). What clicking
+  match, so `LCtrl + L` does not also fire a plain `L`. **Hide from list** in the card's or the key's menu
+  keeps a bind out of the keybind list (saved with the config); `Listed = false` keeps it out for good.
+  Mouse buttons 2 and 3 and **controller buttons** work (`Pad A`, `L1`, `D-Up`, …). What clicking
   outside or Escape does while binding (keep or clear), whether mouse or controller buttons are allowed,
   blacklisted keys and unclearable keys are all configurable, globally and per bind. On a touch device
   without a keyboard, key pills and key rows only show while a controller is connected and controller

@@ -1741,6 +1741,7 @@ function Module:_menu(view, point)
     if self.Binding and Keybinds.Available() then
         table.insert(items, "-")
         table.insert(items, { Title = "Bind key", Icon = "keyboard", Hint = Util.KeyLabel(self.Binding.Key), Callback = function() self:_capture() end })
+        if self.Binding.CanList then table.insert(items, Widgets.ListItem(self.Binding)) end
         for _, mode in self.Binding.Modes do
             table.insert(items, { Title = mode, Checked = self.Binding.Mode == mode, Callback = function() self.Binding:SetMode(mode) end })
         end
@@ -2573,7 +2574,7 @@ function Overlays:_entries()
     local list = {}
     for order, owner in window._binds do
         local binding = owner.Binding
-        if binding and binding.Key and owner.Visible ~= false then
+        if binding and binding.Key and binding.Listed and owner.Visible ~= false then
             local title, active = owner:BindInfo()
             table.insert(list, { Title = title, Binding = binding, Active = active or binding.Held, Order = order })
         end
@@ -4524,7 +4525,17 @@ function Widgets.Checkbox(parent, props)
     return box, paint
 end
 
--- key pill for a Binding; click binds, right click opens modes; hidden while no key can be pressed (Keybinds.Available)
+-- menu item that hides a Binding from the keybind list or shows it again
+function Widgets.ListItem(binding)
+    return {
+        Title = binding.Listed and "Hide from list" or "Show in list",
+        Icon = binding.Listed and "eye-off" or "eye",
+        Disabled = binding.Key == nil,
+        Callback = function() binding:SetListed(not binding.Listed) end,
+    }
+end
+
+-- key pill for a Binding; click binds, right click opens its menu (mode, keybind list, clear); hidden while no key can be pressed (Keybinds.Available)
 function Widgets.KeyPill(parent, binding, props)
     props = props or {}
     local hover = false
@@ -4587,8 +4598,8 @@ function Widgets.KeyPill(parent, binding, props)
         if binding.Capturing then
             return (Keybinds.Pad() and "Press a key or button" or "Press a key") .. " · Esc cancels · Backspace clears"
         end
-        if #binding.Modes < 2 then return nil end
-        return Util.Touch() and "Hold for mode" or "Right-click for mode"
+        if #binding.Modes < 2 and not binding.CanList then return nil end
+        return Util.Touch() and "Hold for options" or "Right-click for options"
     end))
 
     table.insert(connections, Util.Hover(pill, function(on) hover = on; Theme.Refresh(pill, 0.12) end))
@@ -4605,10 +4616,11 @@ function Widgets.KeyPill(parent, binding, props)
             table.insert(items, "-")
         end
         table.insert(items, { Title = "Change key", Icon = "keyboard", Callback = function() binding:Capture() end })
+        if binding.CanList then table.insert(items, Widgets.ListItem(binding)) end
         if binding.CanUnbind then
             table.insert(items, { Title = "Clear key", Icon = "x", Danger = true, Disabled = binding.Key == nil, Callback = function() binding:SetKey(nil) end })
         end
-        Menu.Open({ Anchor = pill, Items = items, Width = 150, Title = "Keybind" })
+        Menu.Open({ Anchor = pill, Items = items, Width = 160, Title = "Keybind" })
     end
     -- touch: a long press opens the menu that right-click opens with a mouse
     local press, consumed = Util.LongPress(pill, menu)
@@ -4817,9 +4829,11 @@ function Window:_touch(binds)
     if self.Overlays and (binds or self.Interface.KeybindList) then self.Overlays:RefreshBinds() end
 end
 
--- Listed = false keeps a bind out of the keybind list (e.g. a key the game itself uses)
+-- Listed = false keeps a bind out of the keybind list for good (e.g. a key the game itself uses); every other bind can
+-- be hidden from it in its key menu
 function Window:_trackBind(owner)
     if owner.Def and owner.Def.Listed == false then return end
+    owner.Binding.CanList = true
     table.insert(self._binds, owner)
 end
 
@@ -5941,6 +5955,8 @@ function Binding.new(options)
         Modes = options.Modes or { "Toggle", "Hold" },
         Changed = Signal.new(),
         Held = false,
+        Listed = true,                             -- shown in the keybind list; CanList: its owner is one the list knows
+        CanList = false,
         CanUnbind = capture.CanUnbind ~= false,
         CaptureOptions = {
             Blacklist = capture.Blacklist,
@@ -6006,8 +6022,14 @@ function Binding:SetMode(mode)
     self.Changed:Fire()
 end
 
+-- the user's choice: hidden from the keybind list or shown in it
+function Binding:SetListed(listed)
+    self.Listed = listed and true or false
+    self.Changed:Fire()
+end
+
 function Binding:Save()
-    return { Key = self.Key or false, Mode = self.Mode }
+    return { Key = self.Key or false, Mode = self.Mode, Hidden = not self.Listed or nil }
 end
 
 function Binding:Load(data)
@@ -6015,6 +6037,7 @@ function Binding:Load(data)
     local key = keyName(data.Key)
     if key or self.CanUnbind then self.Key = key end
     if data.Mode and table.find(self.Modes, data.Mode) then self.Mode = data.Mode end
+    self.Listed = data.Hidden ~= true
     self.Changed:Fire()
 end
 
