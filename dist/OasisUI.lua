@@ -1,4 +1,4 @@
--- OasisUI v1.15.0 | MIT License | https://github.com/Mold53/OasisUI
+-- OasisUI v1.16.0 | MIT License | https://github.com/Mold53/OasisUI
 -- generated from src/ by build/bundle.mjs, do not edit
 local __modules, __cache = {}, {}
 local function import(name)
@@ -12226,5 +12226,5 @@ return Library
 end
 
 local Library = import("init")
-Library.Version = "1.15.0"
+Library.Version = "1.16.0"
 return Library
