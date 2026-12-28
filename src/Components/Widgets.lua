@@ -76,7 +76,17 @@ function Widgets.Checkbox(parent, props)
     return box, paint
 end
 
--- key pill for a Binding; click binds, right click opens modes; hidden while no key can be pressed (Keybinds.Available)
+-- menu item that hides a Binding from the keybind list or shows it again
+function Widgets.ListItem(binding)
+    return {
+        Title = binding.Listed and "Hide from list" or "Show in list",
+        Icon = binding.Listed and "eye-off" or "eye",
+        Disabled = binding.Key == nil,
+        Callback = function() binding:SetListed(not binding.Listed) end,
+    }
+end
+
+-- key pill for a Binding; click binds, right click opens its menu (mode, keybind list, clear); hidden while no key can be pressed (Keybinds.Available)
 function Widgets.KeyPill(parent, binding, props)
     props = props or {}
     local hover = false
@@ -139,8 +149,8 @@ function Widgets.KeyPill(parent, binding, props)
         if binding.Capturing then
             return (Keybinds.Pad() and "Press a key or button" or "Press a key") .. " · Esc cancels · Backspace clears"
         end
-        if #binding.Modes < 2 then return nil end
-        return Util.Touch() and "Hold for mode" or "Right-click for mode"
+        if #binding.Modes < 2 and not binding.CanList then return nil end
+        return Util.Touch() and "Hold for options" or "Right-click for options"
     end))
 
     table.insert(connections, Util.Hover(pill, function(on) hover = on; Theme.Refresh(pill, 0.12) end))
@@ -157,10 +167,11 @@ function Widgets.KeyPill(parent, binding, props)
             table.insert(items, "-")
         end
         table.insert(items, { Title = "Change key", Icon = "keyboard", Callback = function() binding:Capture() end })
+        if binding.CanList then table.insert(items, Widgets.ListItem(binding)) end
         if binding.CanUnbind then
             table.insert(items, { Title = "Clear key", Icon = "x", Danger = true, Disabled = binding.Key == nil, Callback = function() binding:SetKey(nil) end })
         end
-        Menu.Open({ Anchor = pill, Items = items, Width = 150, Title = "Keybind" })
+        Menu.Open({ Anchor = pill, Items = items, Width = 160, Title = "Keybind" })
     end
     -- touch: a long press opens the menu that right-click opens with a mouse
     local press, consumed = Util.LongPress(pill, menu)

@@ -186,9 +186,11 @@ function Window:_touch(binds)
     if self.Overlays and (binds or self.Interface.KeybindList) then self.Overlays:RefreshBinds() end
 end
 
--- Listed = false keeps a bind out of the keybind list (e.g. a key the game itself uses)
+-- Listed = false keeps a bind out of the keybind list for good (e.g. a key the game itself uses); every other bind can
+-- be hidden from it in its key menu
 function Window:_trackBind(owner)
     if owner.Def and owner.Def.Listed == false then return end
+    owner.Binding.CanList = true
     table.insert(self._binds, owner)
 end
 
